@@ -1,4 +1,21 @@
-/* Estilos del Dashboard Operativo - similares a la imagen de referencia */
+/* =========================================
+   Dashboard Operativo - Hotel Mar de Cortés
+   Estilos basados en la captura de referencia
+   ========================================= */
+
+/* Variables CSS dinámicas para soporte Multi-inquilino */
+:root {
+    --brand-sidebar: #0b2545;
+    --brand-sidebar-dark: #071930;
+    --brand-sidebar-hover: #133c6e;
+    --brand-primary: #0284c7;
+    --brand-primary-hover: #0369a1;
+    --brand-accent: #06b6d4;
+    --brand-accent-soft: #ecfeff;
+    --brand-accent-text: #0e7490;
+    --brand-ring: rgba(2, 132, 199, 0.25);
+}
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -6,9 +23,9 @@
 }
 
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f3f4f6;
-    color: #1f2937;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #f1f5f9;
+    color: #0f172a;
     display: flex;
     height: 100vh;
     overflow: hidden;
@@ -17,11 +34,12 @@ body {
 /* ---------- Sidebar ---------- */
 .sidebar {
     width: 260px;
-    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+    background: var(--brand-sidebar);
     color: #e2e8f0;
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
+    border-right: 1px solid rgba(255,255,255,0.05);
 }
 
 .sidebar-brand {
@@ -29,11 +47,12 @@ body {
     display: flex;
     align-items: center;
     gap: 12px;
-    border-bottom: 1px solid #334155;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
 }
 
 .brand-icon {
     font-size: 28px;
+    color: var(--brand-primary);
 }
 
 .brand-info .brand-name {
@@ -75,14 +94,14 @@ body {
 }
 
 .nav-item:hover {
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--brand-sidebar-hover);
     color: #ffffff;
 }
 
 .nav-item.active {
-    background-color: rgba(30, 58, 138, 0.4);
+    background-color: var(--brand-sidebar-hover);
+    border-left: 4px solid var(--brand-accent);
     color: #ffffff;
-    border-left: 3px solid #3b82f6;
 }
 
 .nav-icon {
@@ -97,17 +116,18 @@ body {
 
 .nav-badge {
     font-size: 11px;
-    background-color: #334155;
+    background-color: rgba(255,255,255,0.1);
     color: #94a3b8;
     padding: 2px 8px;
     border-radius: 12px;
     font-weight: 600;
+    backdrop-filter: blur(4px);
 }
 
 /* ---------- Contenido principal ---------- */
 .main-content {
     flex: 1;
-    background-color: #f3f4f6;
+    background-color: #f1f5f9;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -116,40 +136,43 @@ body {
 .main-header {
     background-color: #ffffff;
     padding: 20px 32px;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e2e8f0;
     display: flex;
     flex-direction: column;
     gap: 12px;
+    flex-shrink: 0;
 }
 
 .page-title {
     font-size: 24px;
     font-weight: 700;
-    color: #111827;
+    color: #0f172a;
+    margin: 0;
 }
 
 .page-subtitle {
     font-size: 14px;
-    color: #6b7280;
+    color: #64748b;
     margin: 0;
 }
 
 .header-actions {
     display: flex;
-    gap: 24px;
+    gap: 16px;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 .weather-info {
     display: flex;
     align-items: center;
     gap: 8px;
-    background-color: #eff6ff;
+    background-color: var(--brand-accent-soft);
     padding: 8px 14px;
     border-radius: 8px;
     font-size: 13px;
-    color: #1e40af;
-    border: 1px solid #dbeafe;
+    color: var(--brand-accent-text);
+    border: 1px solid var(--brand-accent);
 }
 
 .weather-icon {
@@ -160,12 +183,12 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
-    background-color: #f0fdf4;
+    background-color: var(--brand-accent-soft);
     padding: 8px 14px;
     border-radius: 8px;
     font-size: 13px;
-    color: #166534;
-    border: 1px solid #bbf7d0;
+    color: var(--brand-accent-text);
+    border: 1px solid var(--brand-accent);
     cursor: pointer;
 }
 
@@ -175,18 +198,327 @@ body {
 
 .dropdown-arrow {
     font-size: 10px;
-    color: #166534;
+    color: var(--brand-accent-text);
     margin-left: 4px;
 }
 
-/* ---------- Hero / Perfil activo ---------- */
+/* ---------- Vistas alternantes ---------- */
+.view {
+    display: none;
+    animation: fadeIn 0.22s ease-out;
+}
+
+.view.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Encabezado de vista (Clientes) ---------- */
+.view-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding: 0 32px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.view-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+}
+
+.view-subtitle {
+    font-size: 13px;
+    color: #64748b;
+    margin: 4px 0 0;
+    max-width: 600px;
+}
+
+/* ---------- Barra de búsqueda y acciones ---------- */
+.search-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 32px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.search-box {
+    position: relative;
+    flex: 1;
+    min-width: 280px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 12px 16px 12px 44px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #0f172a;
+    background-color: #ffffff;
+    transition: all 0.2s;
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 3px var(--brand-ring);
+}
+
+.search-box::before {
+    content: '🔍';
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px;
+    color: #94a3b8;
+    pointer-events: none;
+}
+
+.btn-agregar {
+    background-color: var(--brand-primary);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.btn-agregar:hover {
+    background-color: var(--brand-primary-hover);
+    transform: translateY(-1px);
+}
+
+/* ---------- Contenedor de tabla ---------- */
+.table-container {
+    background-color: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    border: 1px solid #e2e8f0;
+    overflow-x: auto;
+    margin: 0 32px 32px;
+    max-width: calc(100vw - 320px);
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.data-table th {
+    background-color: #f8fafc;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    padding: 16px 20px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.data-table td {
+    padding: 16px 20px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+}
+
+.data-table tr:last-child td {
+    border-bottom: none;
+}
+
+.data-table tr:hover {
+    background-color: #f8fafc;
+}
+
+/* ---------- Celdas específicas ---------- */
+.cliente-nombre {
+    font-weight: 600;
+    color: #0f172a;
+    display: block;
+}
+
+.cliente-contacto {
+    font-size: 13px;
+    color: #64748b;
+    display: block;
+    margin-top: 4px;
+}
+
+.habitacion-badge {
+    display: inline-block;
+    background-color: #f1f5f9;
+    color: #475569;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.embarcacion-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.embarcacion-nombre {
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.embarcacion-codigo {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.embarcacion-matricula {
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.sin-asignar {
+    display: inline-block;
+    background-color: #fef3c7;
+    color: #92400e;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ---------- Información del Grupo (reemplaza habitación) ---------- */
+.grupo-info {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.grupo-badge {
+    display: inline-block;
+    background-color: #f1f5f9;
+    color: #475569;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.grupo-fechas {
+    font-size: 12px;
+    color: #94a3b8;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* ---------- Capturas vs Límite ---------- */
+.captura-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.captura-peso {
+    font-weight: 700;
+    color: #0f172a;
+    font-size: 15px;
+}
+
+.captura-progreso {
+    width: 100%;
+    height: 6px;
+    background-color: #e2e8f0;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.captura-barra {
+    height: 100%;
+    background-color: var(--brand-accent);
+    border-radius: 3px;
+    transition: width 0.5s ease;
+}
+
+.captura-porcentaje {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+/* ---------- Acciones ---------- */
+.acciones {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-registrar {
+    background-color: var(--brand-accent-soft);
+    color: var(--brand-accent-text);
+    border: 1px solid var(--brand-accent);
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.btn-registrar:hover {
+    background-color: var(--brand-accent);
+    color: #ffffff;
+}
+
+/* ---------- Mensajes de estado ---------- */
+.mensaje-tabla {
+    padding: 16px 24px;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+}
+
+.mensaje-tabla.error {
+    background-color: #fef2f2;
+    color: #991b1b;
+    border-left: 4px solid #ef4444;
+}
+
+/* ---------- Hero section (Dashboard) ---------- */
 .hero-section {
     background-color: #ffffff;
     padding: 24px 32px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e2e8f0;
 }
 
 .active-profile {
@@ -194,7 +526,7 @@ body {
     align-items: center;
     gap: 10px;
     font-size: 14px;
-    color: #6b7280;
+    color: #64748b;
 }
 
 .profile-dot {
@@ -224,18 +556,18 @@ body {
 }
 
 .btn-primary {
-    background-color: #2563eb;
+    background-color: var(--brand-primary);
     color: #ffffff;
 }
 
 .btn-primary:hover {
-    background-color: #1d4ed8;
+    background-color: var(--brand-primary-hover);
 }
 
 .btn-outline {
     background-color: #ffffff;
-    color: #1e40af;
-    border: 1px solid #bfdbfe;
+    color: var(--brand-primary);
+    border: 1px solid #bae6fd;
 }
 
 .btn-outline:hover {
@@ -258,8 +590,8 @@ body {
     background-color: #ffffff;
     border-radius: 12px;
     padding: 24px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    border: 1px solid #f3f4f6;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    border: 1px solid #f1f5f9;
 }
 
 .stat-header {
@@ -271,7 +603,7 @@ body {
 
 .stat-title {
     font-size: 14px;
-    color: #6b7280;
+    color: #64748b;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -279,29 +611,29 @@ body {
 
 .stat-icon {
     font-size: 20px;
-    background-color: #eff6ff;
+    background-color: var(--brand-accent-soft);
     padding: 8px;
     border-radius: 8px;
-    color: #2563eb;
+    color: var(--brand-accent-text);
 }
 
 .stat-value {
     font-size: 32px;
     font-weight: 800;
-    color: #111827;
+    color: #0f172a;
     margin-bottom: 4px;
 }
 
 .stat-sub {
     font-size: 14px;
-    color: #6b7280;
+    color: #64748b;
     margin-bottom: 8px;
 }
 
 .stat-unit {
     font-size: 20px;
     font-weight: 700;
-    color: #111827;
+    color: #0f172a;
     margin-left: 4px;
 }
 
@@ -318,10 +650,10 @@ body {
 
 .stat-footer {
     font-size: 13px;
-    color: #9ca3af;
+    color: #94a3b8;
 }
 
-/* ---------- Tabla de salidas ---------- */
+/* ---------- Tabla de salidas (Dashboard) ---------- */
 .table-section {
     padding: 32px;
 }
@@ -338,78 +670,228 @@ body {
 .section-title {
     font-size: 18px;
     font-weight: 700;
-    color: #111827;
+    color: #0f172a;
     margin: 0;
 }
 
 .section-subtitle {
     font-size: 13px;
-    color: #6b7280;
+    color: #64748b;
     margin: 4px 0 0;
     max-width: 600px;
 }
 
 .departure-time {
     font-size: 13px;
-    color: #6b7280;
-    background-color: #f3f4f6;
+    color: #64748b;
+    background-color: #f1f5f9;
     padding: 6px 12px;
     border-radius: 6px;
     font-weight: 500;
     white-space: nowrap;
 }
 
-.data-table {
-    width: 100%;
-    border-collapse: collapse;
+/* ---------- Grid de Embarcaciones (Tarjetas) ---------- */
+.embarcaciones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 24px;
+    padding: 32px;
+}
+
+.tarjeta-embarcacion {
     background-color: #ffffff;
-    border-radius: 8px;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    border: 1px solid #f1f5f9;
     overflow: hidden;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    border: 1px solid #e5e7eb;
+    display: flex;
+    flex-direction: column;
 }
 
-.data-table th,
-.data-table td {
-    padding: 14px 16px;
-    text-align: left;
-    font-size: 14px;
-    border-bottom: 1px solid #f3f4f6;
+.tarjeta-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #f1f5f9;
 }
 
-.data-table th {
-    background-color: #f9fafb;
-    font-weight: 600;
-    color: #374151;
-    text-transform: uppercase;
-    font-size: 12px;
-    letter-spacing: 0.5px;
+.tarjeta-nombre {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
 }
 
-.data-table tr:last-child td {
-    border-bottom: none;
+.tarjeta-matricula {
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 4px;
+    display: block;
 }
 
-.data-table tr:hover {
-    background-color: #f9fafb;
-}
-
-.status {
-    font-size: 12px;
-    font-weight: 600;
+.tarjeta-capitan {
+    font-size: 13px;
+    color: #475569;
+    font-weight: 500;
+    background-color: #f1f5f9;
     padding: 4px 10px;
-    border-radius: 16px;
+    border-radius: 6px;
+    white-space: nowrap;
+    margin-left: 12px;
     display: inline-block;
 }
 
-.status-en-mar {
+.estado-badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.estado-activo {
     background-color: #d1fae5;
     color: #065f46;
 }
 
-.status-pendiente {
+.estado-mantenimiento {
     background-color: #fef3c7;
     color: #92400e;
+}
+
+.estado-inactivo {
+    background-color: #f1f5f9;
+    color: #64748b;
+}
+
+.tarjeta-contenido {
+    padding: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.pasajeros-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.pasajeros-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.pasajeros-contador {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.pasajeros-maximo {
+    font-size: 14px;
+    color: #64748b;
+    margin-left: 4px;
+}
+
+.barra-ocupacion {
+    width: 100%;
+    height: 6px;
+    background-color: #e2e8f0;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.barra-ocupacion-fill {
+    height: 100%;
+    background-color: #0284c7;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+}
+
+.tripulacion-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tripulacion-titulo {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.pasajeros-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pasajero-chip {
+    background-color: #f1f5f9;
+    color: #475569;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.sin-pasajeros {
+    font-size: 13px;
+    color: #94a3b8;
+    font-style: italic;
+}
+
+.cambio-estado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.cambio-estado-label {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.select-estado {
+    font-size: 13px;
+    color: #0f172a;
+    background-color: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+    min-width: 120px;
+}
+
+.select-estado:focus {
+    outline: none;
+    border-color: #0284c7;
+}
+
+/* ---------- Scrollbar limpio ---------- */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #e2e8f0;
+}
+::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 9999px;
 }
 
 /* ---------- Responsive ---------- */
@@ -428,12 +910,21 @@ body {
         height: auto;
     }
 
-    .header-actions {
+    .search-actions {
         flex-direction: column;
         align-items: stretch;
     }
 
     .stats-grid {
         grid-template-columns: 1fr;
+    }
+
+    .table-container {
+        margin: 0 16px 16px;
+    }
+
+    .view-header,
+    .search-actions {
+        padding: 0 16px;
     }
 }
