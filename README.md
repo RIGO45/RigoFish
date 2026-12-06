@@ -10,13 +10,16 @@ Este es un proyecto escolar simple de programación web que incluye:
 ```
 RigoFish/
 ├── index.html           # Página principal (login)
+├── registro.html        # Página de registro de nuevos usuarios
 ├── css/
-│   └── styles.css       # Estilos del login
+│   └── styles.css       # Estilos del login y registro
 ├── js/
-│   └── script.js        # Lógica JavaScript (fetch a la API)
+│   ├── script.js        # Lógica JavaScript del login (fetch a la API)
+│   └── registro.js      # Lógica JavaScript del registro (fetch a la API)
 ├── php/
 │   ├── config.php       # Conexión a MariaDB
-│   └── login.php        # Endpoint API REST de login
+│   ├── login.php        # Endpoint API REST de login
+│   └── registro.php     # Endpoint API REST de registro de usuarios
 ├── sql/
 │   └── database.sql     # Script para crear BD y tabla de usuarios
 └── README.md            # Este archivo
@@ -48,6 +51,10 @@ RigoFish/
 Después de importar `database.sql`, puedes ingresar con:
 - Usuario: `admin`
 - Contraseña: `1234`
+
+## Crear una cuenta nueva
+
+Desde el login (`index.html`), haz clic en **"¿No tienes cuenta? Crear una aquí"** para ir a la página de registro. Allí podrás crear un usuario nuevo. El sistema verificará que el usuario no exista ya antes de guardarlo.
 
 ## Notas importantes (proyecto escolar)
 

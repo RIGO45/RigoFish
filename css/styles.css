@@ -53,7 +53,8 @@ body {
     border-color: #4facfe;
 }
 
-.btn-login {
+.btn-login,
+.btn-registro {
     width: 100%;
     padding: 12px;
     background-color: #4facfe;
@@ -66,8 +67,29 @@ body {
     transition: background 0.3s;
 }
 
-.btn-login:hover {
+.btn-login:hover,
+.btn-registro:hover {
     background-color: #3d9ae8;
+}
+
+.enlace-registro,
+.enlace-volver {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 14px;
+    color: #555;
+}
+
+.enlace-registro a,
+.enlace-volver a {
+    color: #4facfe;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.enlace-registro a:hover,
+.enlace-volver a:hover {
+    text-decoration: underline;
 }
 
 .mensaje {
