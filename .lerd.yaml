@@ -1,0 +1,7 @@
+php_version: "8.5"
+node_version: "22"
+secured: true
+services:
+  - mariadb-11-8:
+      preset: mariadb
+      version: "11.8"
