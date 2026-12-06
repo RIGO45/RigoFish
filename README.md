@@ -11,8 +11,10 @@ Este es un proyecto escolar simple de programación web que incluye:
 RigoFish/
 ├── index.html           # Página principal (login)
 ├── registro.html        # Página de registro de nuevos usuarios
+├── dashboard.html       # Dashboard operativo (se abre tras login exitoso)
 ├── css/
-│   └── styles.css       # Estilos del login y registro
+│   ├── styles.css       # Estilos del login y registro
+│   └── dashboard.css    # Estilos del dashboard
 ├── js/
 │   ├── script.js        # Lógica JavaScript del login (fetch a la API)
 │   └── registro.js      # Lógica JavaScript del registro (fetch a la API)
@@ -55,6 +57,16 @@ Después de importar `database.sql`, puedes ingresar con:
 ## Crear una cuenta nueva
 
 Desde el login (`index.html`), haz clic en **"¿No tienes cuenta? Crear una aquí"** para ir a la página de registro. Allí podrás crear un usuario nuevo. El sistema verificará que el usuario no exista ya antes de guardarlo.
+
+## Dashboard Operativo
+
+Cuando el login es correcto, el sistema abre `dashboard.html` en una nueva pestaña (`window.open` con target `_blank`). El dashboard muestra:
+
+- Barra lateral de navegación (Dashboard, Clientes, Embarcaciones, Capitanes, Control de Capturas)
+- Tarjetas de estadísticas (Huéspedes Activos, Embarcaciones en Mar, Capitanes Disponibles, Captura Total del Día)
+- Tabla de salidas programadas para hoy con cliente, habitación, embarcación, capitán y estado
+
+**Nota:** El navegador puede bloquear la apertura de pestañas emergentes si no está precedida por una interacción del usuario. Asegúrate de permitir ventanas emergentes para `localhost` al probar.
 
 ## Notas importantes (proyecto escolar)
 

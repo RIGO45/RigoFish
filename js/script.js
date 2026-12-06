@@ -27,14 +27,13 @@ document.getElementById('formLogin').addEventListener('submit', async function(e
         if (datos.exito) {
             // Login correcto
             mensaje.classList.add('exito');
-            mensaje.textContent = datos.mensaje;
+            mensaje.textContent = datos.mensaje + ' Abriendo dashboard...';
             mensaje.style.display = 'block';
 
-            // Opcional: redirigir después de 2 segundos
+            // Redirigir al dashboard en la misma pestaña
             setTimeout(() => {
-                alert('¡Bienvenido ' + datos.usuario + '!');
-                window.location.href = 'index.html';
-            }, 2000);
+                window.location.href = 'dashboard.html';
+            }, 1500);
         } else {
             // Login incorrecto
             mensaje.classList.add('error');

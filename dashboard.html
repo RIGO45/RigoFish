@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Operativo - Hotel Mar de Cortés</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+    <!-- Sidebar lateral -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">⚓</div>
+            <div class="brand-info">
+                <div class="brand-name">Hotel Mar de Cortés</div>
+                <div class="brand-location">Ensenada, Baja California</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section-title">GESTIÓN OPERATIVA</div>
+            <a href="#" class="nav-item active">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">Dashboard (Inicio)</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">👥</span>
+                <span class="nav-label">Clientes</span>
+                <span class="nav-badge">6</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">🚢</span>
+                <span class="nav-label">Embarcaciones</span>
+                <span class="nav-badge">5</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">🧑‍✈️</span>
+                <span class="nav-label">Capitanes</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">⚖️</span>
+                <span class="nav-label">Control de Capturas</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="main-content">
+        <header class="main-header">
+            <h1 class="page-title">Dashboard Operativo</h1>
+            <p class="page-subtitle">Resumen en tiempo real de huéspedes, flota y capturas</p>
+
+            <div class="header-actions">
+                <div class="weather-info">
+                    <span class="weather-icon">🌊</span>
+                    <span>Mar: 0.8m · Viento: 7 kt</span>
+                </div>
+                <div class="hotel-selector">
+                    <span class="hotel-icon">🏨</span>
+                    <span>Hotel: Hotel Mar de Cortés (120 kg)</span>
+                    <span class="dropdown-arrow">▼</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Perfil activo y acciones rápidas -->
+        <section class="hero-section">
+            <div class="active-profile">
+                <span class="profile-dot"></span>
+                <span>Perfil activo: Hotel Mar de Cortés</span>
+            </div>
+            <div class="hero-actions">
+                <button class="btn btn-primary">
+                    <span class="btn-icon">⚡</span>
+                    Asignación Automática
+                </button>
+                <button class="btn btn-outline">
+                    <span class="btn-icon">➕</span>
+                    Nuevo Huésped
+                </button>
+            </div>
+        </section>
+
+        <!-- Tarjetas de estadísticas -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">HUÉSPEDES ACTIVOS</span>
+                    <span class="stat-icon">👤</span>
+                </div>
+                <div class="stat-value">6</div>
+                <div class="stat-badge">2 pendientes</div>
+                <div class="stat-footer">Registrados en temporada actual</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">EMBARCACIONES EN MAR</span>
+                    <span class="stat-icon">🚤</span>
+                </div>
+                <div class="stat-value">2</div>
+                <div class="stat-sub">de 5 totales</div>
+                <div class="stat-footer">Monitoreo de flota activa</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">CAPITANES DISPONIBLES</span>
+                    <span class="stat-icon">🧑‍✈️</span>
+                </div>
+                <div class="stat-value">2</div>
+                <div class="stat-sub">Listos para zarpar</div>
+                <div class="stat-footer">Con libreta de mar en regla</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">CAPTURA TOTAL DEL DÍA</span>
+                    <span class="stat-icon">🐟</span>
+                </div>
+                <div class="stat-value">268</div>
+                <div class="stat-unit">kg</div>
+                <div class="stat-footer">Peso acumulado en báscula hoy</div>
+            </div>
+        </section>
+
+        <!-- Tabla de salidas programadas -->
+        <section class="table-section">
+            <div class="section-header">
+                <h2 class="section-title">Salidas Programadas para Hoy</h2>
+                <p class="section-subtitle">Relación de huéspedes, habitaciones, embarcaciones y capitanes asignados</p>
+                <span class="departure-time">Horario de zarpe: 06:00 AM</span>
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>CLIENTE</th>
+                        <th>HABITACIÓN</th>
+                        <th>EMBARCACIÓN</th>
+                        <th>CAPITÁN</th>
+                        <th>ESTADO</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Carlos Ramírez</td>
+                        <td>Suite 201</td>
+                        <td>El Dorado II (BC-0241-PD)</td>
+                        <td>Cap. Roberto Castellanos</td>
+                        <td><span class="status status-en-mar">En Mar</span></td>
+                    </tr>
+                    <tr>
+                        <td>David Thompson</td>
+                        <td>Suite 204</td>
+                        <td>El Dorado II (BC-0241-PD)</td>
+                        <td>Cap. Roberto Castellanos</td>
+                        <td><span class="status status-en-mar">En Mar</span></td>
+                    </tr>
+                    <tr>
+                        <td>María González</td>
+                        <td>Hab. 105</td>
+                        <td>Mar Pacífico (BC-0112-PD)</td>
+                        <td>Cap. Elena Ríos</td>
+                        <td><span class="status status-pendiente">Pendiente</span></td>
+                    </tr>
+                    <tr>
+                        <td>Luis Hernández</td>
+                        <td>Suite 302</td>
+                        <td>Océano Azul (BC-0331-PD)</td>
+                        <td>Cap. Andrés Muñoz</td>
+                        <td><span class="status status-en-mar">En Mar</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+</body>
+</html>
