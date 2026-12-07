@@ -50,6 +50,9 @@ document.addEventListener('DOMContentLoaded', function() {
             } else if (viewName === 'capitanes') {
                 cambiarVista('view-capitanes', 'Capitanes y Tripulación', 'Control de matrículas federales y vigencia de Libreta de Mar');
                 cargarCapitanes();
+            } else if (viewName === 'capturas') {
+                cambiarVista('view-capturas', 'Control de Capturas', 'Registro de capturas por embarcación, pasajero y especie');
+                cargarCapturas();
             } else {
                 // Para las demás vistas (capitanes, capturas) por ahora solo cambiamos el título
                 const titulos = {
@@ -411,6 +414,84 @@ document.addEventListener('DOMContentLoaded', function() {
                 </td>
                 <td>
                     <span class="disponibilidad-badge ${cap.disp_clase}">${escapeHtml(cap.disponibilidad)}</span>
+                </td>
+            `;
+            tbody.appendChild(fila);
+        });
+    }
+
+    // ==========================================
+    // CAPTURAS
+    // ==========================================
+
+    // Función para cargar capturas desde la API REST
+    async function cargarCapturas() {
+        const tbody = document.getElementById('tbody-capturas');
+        const badge = document.getElementById('badge-capturas');
+
+        // Mostrar estado de carga
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b;">Cargando capturas...</td></tr>';
+
+        try {
+            const respuesta = await fetch('php/capturas.php', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const datos = await respuesta.json();
+
+            if (datos.exito) {
+                renderizarCapturas(datos.capturas);
+                // Actualizar el badge con el total real
+                if (badge) badge.textContent = datos.total;
+            } else {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#991b1b;">Error: ' + (datos.mensaje || 'No se pudieron cargar las capturas') + '</td></tr>';
+            }
+        } catch (error) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#991b1b;">Error de conexión con el servidor.</td></tr>';
+            console.error(error);
+        }
+    }
+
+    // Función para renderizar la lista de capturas en la tabla
+    function renderizarCapturas(capturas) {
+        const tbody = document.getElementById('tbody-capturas');
+        tbody.innerHTML = '';
+
+        if (!capturas || capturas.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b;">No se encontraron capturas registradas.</td></tr>';
+            return;
+        }
+
+        capturas.forEach(cap => {
+            const fecha = cap.fecha ? cap.fecha : '-';
+            const especie = cap.especie_nombre || 'Sin especificar';
+            const peso = cap.peso_kg ? cap.peso_kg + ' kg' : '0 kg';
+            const embarcacion = cap.embarcacion_info || 'Sin asignar';
+            const pasajero = cap.pasajero_nombre_completo || 'Sin pasajero';
+            const capitan = cap.capitan_nombre_completo || 'Sin capitán';
+
+            const fila = document.createElement('tr');
+            fila.innerHTML = `
+                <td>
+                    <span class="fecha-captura">${escapeHtml(fecha)}</span>
+                </td>
+                <td>
+                    <span class="especie-badge">${escapeHtml(especie)}</span>
+                </td>
+                <td>
+                    <span class="peso-captura">${escapeHtml(peso)}</span>
+                </td>
+                <td>
+                    <span class="embarcacion-badge">${escapeHtml(embarcacion)}</span>
+                </td>
+                <td>
+                    <span class="pasajero-captura">${escapeHtml(pasajero)}</span>
+                </td>
+                <td>
+                    <span class="capitan-captura">${escapeHtml(capitan)}</span>
                 </td>
             `;
             tbody.appendChild(fila);

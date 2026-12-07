@@ -958,6 +958,40 @@ body {
     color: #94a3b8;
 }
 
+/* ---------- Estilos específicos de tabla Capturas ---------- */
+.peso-captura {
+    font-weight: 700;
+    color: #0f172a;
+    font-size: 14px;
+}
+
+.especie-badge {
+    font-size: 13px;
+    color: #475569;
+    background-color: #f1f5f9;
+    padding: 4px 10px;
+    border-radius: 6px;
+    display: inline-block;
+}
+
+.fecha-captura {
+    font-size: 13px;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.pasajero-captura {
+    font-size: 13px;
+    color: #475569;
+    font-weight: 500;
+}
+
+.capitan-captura {
+    font-size: 13px;
+    color: #475569;
+    font-weight: 500;
+}
+
 /* ---------- Estilos específicos de tabla Capitanes ---------- */
 .capitan-nombre {
     font-weight: 600;
