@@ -292,6 +292,31 @@ body {
     letter-spacing: 0.5px;
 }
 
+/* ---------- Estado del mar en el header ---------- */
+.clima-estado {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 20px;
+    padding: 6px 12px;
+    background: #f1f5f9;
+    border-radius: 6px;
+    border-left: 4px solid #64748b;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+}
+
+.clima-estado-emoji {
+    font-size: 18px;
+}
+
+.clima-estado-texto {
+    font-weight: 700;
+    color: #0f172a;
+}
+
 .search-box {
     position: relative;
     flex: 1;

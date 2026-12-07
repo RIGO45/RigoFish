@@ -1033,16 +1033,26 @@ document.addEventListener('DOMContentLoaded', function() {
         const viento = clima.viento ? clima.viento.valor_knots : 0;
         const agua = clima.temperatura_agua ? clima.temperatura_agua.valor : 0;
         const periodo = clima.periodo_oleaje ? clima.periodo_oleaje.valor : 0;
+        const estado = clima.estado_mar ? clima.estado_mar : { texto: 'N/D', clase: '', emoji: '❓' };
 
         const elOlas = document.getElementById('clima-olas');
         const elViento = document.getElementById('clima-viento');
         const elAgua = document.getElementById('clima-agua');
         const elPeriodo = document.getElementById('clima-periodo');
+        const elEstadoEmoji = document.getElementById('clima-estado-emoji');
+        const elEstadoTexto = document.getElementById('clima-estado-texto');
 
         if (elOlas) elOlas.textContent = olas.toFixed(1) + ' m';
         if (elViento) elViento.textContent = viento.toFixed(1) + ' kt';
         if (elAgua) elAgua.textContent = agua.toFixed(1) + ' °C';
         if (elPeriodo) elPeriodo.textContent = periodo.toFixed(1) + ' seg';
+        if (elEstadoEmoji) elEstadoEmoji.textContent = estado.emoji;
+        if (elEstadoTexto) elEstadoTexto.textContent = estado.texto;
+
+        // Aplicar color según el estado
+        if (elEstadoTexto) {
+            elEstadoTexto.style.color = estado.clase === 'peligro' ? '#7f1d1d' : estado.clase === 'agitado' ? '#92400e' : estado.clase === 'leve' ? '#6b5b0f' : '#065f46';
+        }
     }
 
     function renderizarClimaHeaderError() {
@@ -1050,11 +1060,15 @@ document.addEventListener('DOMContentLoaded', function() {
         const elViento = document.getElementById('clima-viento');
         const elAgua = document.getElementById('clima-agua');
         const elPeriodo = document.getElementById('clima-periodo');
+        const elEstadoEmoji = document.getElementById('clima-estado-emoji');
+        const elEstadoTexto = document.getElementById('clima-estado-texto');
 
         if (elOlas) elOlas.textContent = '-- m';
         if (elViento) elViento.textContent = '-- kt';
         if (elAgua) elAgua.textContent = '-- °C';
         if (elPeriodo) elPeriodo.textContent = '-- seg';
+        if (elEstadoEmoji) elEstadoEmoji.textContent = '❓';
+        if (elEstadoTexto) elEstadoTexto.textContent = '--';
     }
 
     // Función auxiliar para escapar HTML y prevenir XSS
