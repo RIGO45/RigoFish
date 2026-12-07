@@ -46,6 +46,7 @@ document.addEventListener('DOMContentLoaded', function() {
             } else if (viewName === 'clientes') {
                 cambiarVista('view-clientes', 'Gestión de Clientes', 'Registro de huéspedes, habitaciones y control de peso acumulado');
                 cargarClientes();
+                inicializarFormularioCliente();
                 cargarClimaMarino();
             } else if (viewName === 'embarcaciones') {
                 cambiarVista('view-embarcaciones', 'Gestión de Embarcaciones', 'Flota de embarcaciones, pasajeros asignados y estados');
@@ -775,6 +776,123 @@ document.addEventListener('DOMContentLoaded', function() {
         mensaje.textContent = texto;
         mensaje.className = `mensaje-registro ${tipo}`;
         mensaje.style.display = 'block';
+    }
+
+    // Función para mostrar mensaje de registro de cliente
+    function mostrarMensajeRegistroCliente(texto, tipo) {
+        const mensaje = document.getElementById('mensaje-registro-cliente');
+        mensaje.textContent = texto;
+        mensaje.className = `mensaje-registro ${tipo}`;
+        mensaje.style.display = 'block';
+    }
+
+    // ==========================================
+    // FORMULARIO DE REGISTRO DE CLIENTE
+    // ==========================================
+
+    // Función para inicializar el formulario de clientes
+    function inicializarFormularioCliente() {
+        const btnRegistrar = document.getElementById('btn-registrar-cliente');
+        const btnLimpiar = document.getElementById('btn-limpiar-cliente');
+
+        if (!btnRegistrar) return;
+
+        // CLONAR botones para eliminar event listeners previos
+        const btnRegistrarNuevo = btnRegistrar.cloneNode(true);
+        btnRegistrar.parentNode.replaceChild(btnRegistrarNuevo, btnRegistrar);
+        const btnLimpiarNuevo = btnLimpiar.cloneNode(true);
+        btnLimpiar.parentNode.replaceChild(btnLimpiarNuevo, btnLimpiar);
+
+        // Bandera para prevenir envíos múltiples
+        let enviando = false;
+
+        btnRegistrarNuevo.addEventListener('click', async function(e) {
+            e.preventDefault();
+
+            if (enviando) return;
+
+            const mensaje = document.getElementById('mensaje-registro-cliente');
+            mensaje.style.display = 'none';
+            mensaje.className = 'mensaje-registro';
+
+            const nombres = document.getElementById('reg-nombres').value.trim();
+            const apellidoP = document.getElementById('reg-apellido-p').value.trim();
+            const apellidoM = document.getElementById('reg-apellido-m').value.trim();
+            const telefono = document.getElementById('reg-telefono').value.trim();
+            const idGrupo = document.getElementById('reg-id-grupo').value.trim();
+
+            if (!nombres || !apellidoP) {
+                mostrarMensajeRegistroCliente('Nombres y apellido paterno son requeridos.', 'error');
+                return;
+            }
+
+            if (!telefono) {
+                mostrarMensajeRegistroCliente('El teléfono es requerido.', 'error');
+                return;
+            }
+
+            if (!idGrupo) {
+                mostrarMensajeRegistroCliente('El Grupo es requerido.', 'error');
+                return;
+            }
+
+            enviando = true;
+            btnRegistrarNuevo.disabled = true;
+            btnRegistrarNuevo.textContent = 'Registrando...';
+
+            try {
+                const respuesta = await fetch('php/crear_cliente.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nombres: nombres,
+                        apellido_p: apellidoP,
+                        apellido_m: apellidoM,
+                        telefono: telefono,
+                        id_grupo: parseInt(idGrupo)
+                    })
+                });
+
+                if (!respuesta.ok) {
+                    const textoError = await resp.text();
+                    mostrarMensajeRegistroCliente(`Error del servidor (${respuesta.status}): ${textoError}`, 'error');
+                    return;
+                }
+
+                const datos = await respuesta.json();
+
+                if (datos.exito) {
+                    mostrarMensajeRegistroCliente('¡Cliente registrado correctamente!', 'exito');
+                    // Limpiar formulario
+                    document.getElementById('reg-nombres').value = '';
+                    document.getElementById('reg-apellido-p').value = '';
+                    document.getElementById('reg-apellido-m').value = '';
+                    document.getElementById('reg-telefono').value = '';
+                    document.getElementById('reg-id-grupo').value = '';
+                    // Recargar lista de clientes
+                    cargarClientes();
+                } else {
+                    mostrarMensajeRegistroCliente(datos.mensaje || 'Error al registrar.', 'error');
+                }
+            } catch (error) {
+                mostrarMensajeRegistroCliente('Error de conexión con el servidor.', 'error');
+                console.error(error);
+            } finally {
+                enviando = false;
+                btnRegistrarNuevo.disabled = false;
+                btnRegistrarNuevo.textContent = 'Registrar Cliente';
+            }
+        });
+
+        btnLimpiarNuevo.addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('reg-nombres').value = '';
+            document.getElementById('reg-apellido-p').value = '';
+            document.getElementById('reg-apellido-m').value = '';
+            document.getElementById('reg-telefono').value = '';
+            document.getElementById('reg-id-grupo').value = '';
+            document.getElementById('mensaje-registro-cliente').style.display = 'none';
+        });
     }
 
     // ==========================================

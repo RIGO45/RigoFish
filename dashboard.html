@@ -118,6 +118,51 @@
                 </div>
             </div>
 
+            <!-- Formulario de registro de cliente -->
+            <div class="capture-form-container">
+                <div class="capture-form">
+                    <h3 class="capture-form-title">Registrar Nuevo Cliente</h3>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Nombres <span style="color:#dc2626;">*</span></label>
+                            <input type="text" class="form-input" id="reg-nombres" placeholder="Nombres" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Apellido Paterno <span style="color:#dc2626;">*</span></label>
+                            <input type="text" class="form-input" id="reg-apellido-p" placeholder="Apellido Paterno" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Apellido Materno</label>
+                            <input type="text" class="form-input" id="reg-apellido-m" placeholder="Apellido Materno">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Teléfono <span style="color:#dc2626;">*</span></label>
+                            <input type="text" class="form-input" id="reg-telefono" placeholder="Teléfono">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Grupo (ID) <span style="color:#dc2626;">*</span></label>
+                            <input type="number" class="form-input" id="reg-id-grupo" placeholder="ID del grupo" required>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary" id="btn-registrar-cliente">
+                            <span class="btn-icon">👤</span>
+                            Registrar Cliente
+                        </button>
+                        <button class="btn btn-outline" id="btn-limpiar-cliente">
+                            Limpiar
+                        </button>
+                        <div id="mensaje-registro-cliente" class="mensaje-registro"></div>
+                    </div>
+                </div>
+            </div>
+
             <div class="search-actions">
                 <div class="search-box">
                     <input type="text" id="buscar-clientes" placeholder="Buscar por nombre, correo o habitación...">
