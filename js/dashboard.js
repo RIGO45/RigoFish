@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Event listeners para los enlaces del sidebar
     navItems.forEach(item => {
-        item.addEventListener('click', function(e) {
+        item.addEventListener('click', async function(e) {
             e.preventDefault();
 
             const viewName = this.getAttribute('data-view');
@@ -62,7 +62,11 @@ document.addEventListener('DOMContentLoaded', function() {
             } else if (viewName === 'capturas') {
                 cambiarVista('view-capturas', 'Control de Capturas', 'Registro de capturas por embarcación, pasajero y especie');
                 cargarCapturas();
-                inicializarFormularioCaptura();
+                await inicializarFormularioCaptura();
+                // Seleccionar cliente pendiente si viene de la lista de clientes
+                if (clienteIdParaCaptura) {
+                    seleccionarClienteParaCaptura(clienteIdParaCaptura);
+                }
                 cargarClimaMarino();
             } else {
                 // Para las demás vistas (capitanes, capturas) por ahora solo cambiamos el título
@@ -172,7 +176,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 </td>
                 <td>
                     <div class="acciones">
-                        <button class="btn-registrar">
+                        <button class="btn-registrar-captura" data-id="${cliente.id}">
                             <span class="btn-icon">🎣</span>
                             Registrar Captura
                         </button>
@@ -188,6 +192,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Agregar event listeners a los botones "Editar"
         agregarListenersEditar();
+
+        // Agregar event listeners a los botones "Registrar Captura"
+        agregarListenersRegistrarCaptura();
     }
 
     // Botón de agregar cliente (placeholder)
@@ -284,6 +291,72 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
         });
+    }
+
+    // Variable para almacenar el cliente pendiente para capturas
+    let clienteIdParaCaptura = null;
+
+    // Función para agregar event listeners a los botones "Registrar Captura" de la lista de clientes
+    function agregarListenersRegistrarCaptura() {
+        const btnsCaptura = document.querySelectorAll('.btn-registrar-captura');
+        btnsCaptura.forEach(btn => {
+            btn.addEventListener('click', async function(e) {
+                e.stopPropagation();
+                const clienteId = this.getAttribute('data-id');
+
+                // Guardar el cliente pendiente y cambiar a la pestaña de capturas
+                clienteIdParaCaptura = parseInt(clienteId);
+
+                // Cambiar a la vista de capturas
+                cambiarVista('view-capturas', 'Control de Capturas', 'Registro de capturas por embarcación, pasajero y especie');
+                cargarCapturas();
+                await inicializarFormularioCaptura();
+                // Seleccionar el cliente pendiente en el dropdown
+                if (clienteIdParaCaptura) {
+                    seleccionarClienteParaCaptura(clienteIdParaCaptura);
+                }
+                cargarClimaMarino();
+            });
+        });
+    }
+
+    // Función para seleccionar un cliente específico en el dropdown de capturas
+    function seleccionarClienteParaCaptura(idCliente) {
+        const selectCliente = document.getElementById('select-cliente-captura');
+        if (!selectCliente) {
+            console.warn('select-cliente-captura no encontrado en el DOM');
+            return;
+        }
+
+        // Si el dropdown está vacío, esperar un momento y reintentar
+        if (selectCliente.options.length <= 1) {
+            console.warn('Dropdown de clientes vacío, reintentando en 100ms...');
+            setTimeout(() => {
+                seleccionarClienteParaCaptura(idCliente);
+            }, 100);
+            return;
+        }
+
+        // Buscar la opción con el valor del cliente
+        let encontrado = false;
+        for (let i = 0; i < selectCliente.options.length; i++) {
+            const optionValue = String(selectCliente.options[i].value);
+            const clienteIdStr = String(idCliente);
+            if (optionValue === clienteIdStr) {
+                selectCliente.selectedIndex = i;
+                selectCliente.dispatchEvent(new Event('change'));
+                encontrado = true;
+                console.log('Cliente seleccionado:', idCliente, selectCliente.options[i].textContent);
+                break;
+            }
+        }
+
+        if (!encontrado) {
+            console.warn('Cliente no encontrado en el dropdown:', idCliente);
+        }
+
+        // Limpiar la variable pendiente
+        clienteIdParaCaptura = null;
     }
 
 // ==========================================

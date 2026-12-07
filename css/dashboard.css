@@ -584,6 +584,27 @@ body {
     color: #374151;
 }
 
+.btn-registrar-captura {
+    background-color: var(--brand-accent-soft);
+    color: var(--brand-accent-text);
+    border: 1px solid var(--brand-accent);
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.btn-registrar-captura:hover {
+    background-color: var(--brand-accent);
+    color: #ffffff;
+}
+
 /* ---------- Mensajes de estado ---------- */
 .mensaje-tabla {
     padding: 16px 24px;
