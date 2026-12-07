@@ -34,7 +34,6 @@ $sql = "
         e.matricula,
         e.estado,
         e.id_capitan,
-        e.id_resultado_pesca,
         p1.nombres AS pasajero1_nombres,
         p1.apellido_p AS pasajero1_apellido_p,
         p1.apellido_m AS pasajero1_apellido_m,

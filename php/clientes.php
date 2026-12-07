@@ -45,7 +45,7 @@ $sql = "
     FROM pasajero p
     LEFT JOIN grupo g ON g.id = p.id_grupo
     LEFT JOIN embarcacion e ON e.id_pasajero = p.id OR e.id_pasajero2 = p.id OR e.id_pasajero3 = p.id
-    LEFT JOIN resultado_pesca rp ON rp.id = e.id_resultado_pesca
+    LEFT JOIN resultado_pesca rp ON rp.id_pasajero = p.id
     ORDER BY g.fecha_llegada DESC, p.id ASC
 ";
 
