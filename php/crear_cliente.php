@@ -94,9 +94,12 @@ if ($resultTel->num_rows > 0) {
 }
 $stmtTel->close();
 
-// Insertar el nuevo cliente (sin id_paquete porque no existe en la tabla pasajero)
-$stmt = $conexion->prepare("INSERT INTO pasajero (nombres, apellido_p, apellido_m, telefono, id_grupo) VALUES (?, ?, ?, ?, ?)");
-$stmt->bind_param("ssssi", $nombres, $apellido_p, $apellido_m, $telefono, $id_grupo);
+// Insertar el nuevo cliente (incluye estado: 1=activo por defecto, 0=inactivo)
+$estado = isset($datos['estado']) && !empty($datos['estado']) ? (int)$datos['estado'] : 1;
+
+// Insertar el nuevo cliente (incluye estado, sin id_paquete porque no existe en la tabla pasajero)
+$stmt = $conexion->prepare("INSERT INTO pasajero (nombres, apellido_p, apellido_m, telefono, id_grupo, estado) VALUES (?, ?, ?, ?, ?, ?)");
+$stmt->bind_param("ssssii", $nombres, $apellido_p, $apellido_m, $telefono, $id_grupo, $estado);
 
 if ($stmt->execute()) {
     $nuevoId = $stmt->insert_id;

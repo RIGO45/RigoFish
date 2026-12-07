@@ -820,6 +820,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const apellidoM = document.getElementById('reg-apellido-m').value.trim();
             const telefono = document.getElementById('reg-telefono').value.trim();
             const idGrupo = document.getElementById('reg-id-grupo').value.trim();
+            const estado = document.getElementById('reg-estado').value;
 
             if (!nombres || !apellidoP) {
                 mostrarMensajeRegistroCliente('Nombres y apellido paterno son requeridos.', 'error');
@@ -836,6 +837,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
+            if (!estado) {
+                mostrarMensajeRegistroCliente('El estado es requerido.', 'error');
+                return;
+            }
+
             enviando = true;
             btnRegistrarNuevo.disabled = true;
             btnRegistrarNuevo.textContent = 'Registrando...';
@@ -849,7 +855,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         apellido_p: apellidoP,
                         apellido_m: apellidoM,
                         telefono: telefono,
-                        id_grupo: parseInt(idGrupo)
+                        id_grupo: parseInt(idGrupo),
+                        estado: parseInt(estado)
                     })
                 });
 
