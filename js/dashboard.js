@@ -47,6 +47,9 @@ document.addEventListener('DOMContentLoaded', function() {
             } else if (viewName === 'embarcaciones') {
                 cambiarVista('view-embarcaciones', 'Gestión de Embarcaciones', 'Flota de embarcaciones, pasajeros asignados y estados');
                 cargarEmbarcaciones();
+            } else if (viewName === 'capitanes') {
+                cambiarVista('view-capitanes', 'Capitanes y Tripulación', 'Control de matrículas federales y vigencia de Libreta de Mar');
+                cargarCapitanes();
             } else {
                 // Para las demás vistas (capitanes, capturas) por ahora solo cambiamos el título
                 const titulos = {
@@ -343,6 +346,74 @@ document.addEventListener('DOMContentLoaded', function() {
                     cargarEmbarcaciones();
                 }
             });
+        });
+    }
+
+    // ==========================================
+    // CAPITANES
+    // ==========================================
+
+    // Función para cargar capitanes desde la API REST
+    async function cargarCapitanes() {
+        const tbody = document.getElementById('tbody-capitanes');
+        const badge = document.getElementById('badge-capitanes');
+
+        // Mostrar estado de carga
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b;">Cargando capitanes...</td></tr>';
+
+        try {
+            const respuesta = await fetch('php/capitanes.php', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const datos = await respuesta.json();
+
+            if (datos.exito) {
+                renderizarCapitanes(datos.capitanes);
+                // Actualizar el badge con el total real
+                if (badge) badge.textContent = datos.total;
+            } else {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#991b1b;">Error: ' + (datos.mensaje || 'No se pudieron cargar los capitanes') + '</td></tr>';
+            }
+        } catch (error) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#991b1b;">Error de conexión con el servidor.</td></tr>';
+            console.error(error);
+        }
+    }
+
+    // Función para renderizar la lista de capitanes en la tabla
+    function renderizarCapitanes(capitanes) {
+        const tbody = document.getElementById('tbody-capitanes');
+        tbody.innerHTML = '';
+
+        if (!capitanes || capitanes.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b;">No se encontraron capitanes registrados.</td></tr>';
+            return;
+        }
+
+        capitanes.forEach(cap => {
+            const fila = document.createElement('tr');
+            fila.innerHTML = `
+                <td>
+                    <span class="capitan-nombre">Cap. ${escapeHtml(cap.nombre_completo)}</span>
+                </td>
+                <td>
+                    <span class="matricula-badge">${escapeHtml(cap.telefono)}</span>
+                </td>
+                <td>
+                    <span class="libreta-badge ${cap.libreta_clase}">${escapeHtml(cap.libreta_estado)}</span>
+                </td>
+                <td>
+                    <span class="embarcacion-badge">${escapeHtml(cap.embarcacion)}</span>
+                </td>
+                <td>
+                    <span class="disponibilidad-badge ${cap.disp_clase}">${escapeHtml(cap.disponibilidad)}</span>
+                </td>
+            `;
+            tbody.appendChild(fila);
         });
     }
 

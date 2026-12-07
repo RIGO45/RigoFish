@@ -881,6 +881,104 @@ body {
     border-color: #0284c7;
 }
 
+/* ---------- Badges de Libreta de Mar ---------- */
+.libreta-vigente {
+    background-color: #d1fae5;
+    color: #065f46;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.libreta-por-vencer {
+    background-color: #fef3c7;
+    color: #92400e;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.libreta-sin-registro {
+    background-color: #f1f5f9;
+    color: #64748b;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* ---------- Badges de Disponibilidad ---------- */
+.disponibilidad-en-mar,
+.disponibilidad-disponible,
+.disponibilidad-descanso,
+.disponibilidad-sin-embarcacion {
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    display: inline-block;
+}
+
+.disponibilidad-en-mar {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.disponibilidad-disponible {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.disponibilidad-descanso {
+    background-color: #e2e8f0;
+    color: #475569;
+}
+
+.disponibilidad-sin-embarcacion {
+    background-color: #f1f5f9;
+    color: #94a3b8;
+}
+
+/* ---------- Estilos específicos de tabla Capitanes ---------- */
+.capitan-nombre {
+    font-weight: 600;
+    color: #0f172a;
+    font-size: 14px;
+}
+
+.matricula-badge {
+    font-size: 13px;
+    color: #64748b;
+    font-family: 'Courier New', monospace;
+    font-weight: 500;
+    background-color: #f1f5f9;
+    padding: 4px 10px;
+    border-radius: 6px;
+    display: inline-block;
+}
+
+.embarcacion-badge {
+    font-size: 13px;
+    color: #475569;
+    font-weight: 500;
+    background-color: #f8fafc;
+    padding: 4px 10px;
+    border-radius: 6px;
+    display: inline-block;
+}
+
 /* ---------- Scrollbar limpio ---------- */
 ::-webkit-scrollbar {
     width: 6px;

@@ -37,6 +37,7 @@
             <a href="#" class="nav-item" data-view="capitanes">
                 <span class="nav-icon">🧑‍✈️</span>
                 <span class="nav-label">Capitanes</span>
+                <span class="nav-badge" id="badge-capitanes">0</span>
             </a>
             <a href="#" class="nav-item" data-view="capturas">
                 <span class="nav-icon">⚖️</span>
@@ -228,6 +229,33 @@
 
             <div id="contenedor-embarcaciones" class="embarcaciones-grid">
                 <!-- Las tarjetas de embarcaciones se insertarán dinámicamente con JavaScript -->
+            </div>
+        </section>
+
+        <!-- Vista: Capitanes (oculta por defecto) -->
+        <section id="view-capitanes" class="view">
+            <div class="view-header">
+                <div>
+                    <h2 class="view-title">Capitanes y Tripulación</h2>
+                    <p class="view-subtitle">Control de matrículas federales y vigencia de Libreta de Mar</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table" id="tabla-capitanes">
+                    <thead>
+                        <tr>
+                            <th style="width: 24%;">CAPITÁN</th>
+                            <th style="width: 16%;">TELÉFONO</th>
+                            <th style="width: 22%;">LIBRETA DE MAR</th>
+                            <th style="width: 20%;">EMBARCACIÓN ACTUAL</th>
+                            <th style="width: 18%;">DISPONIBILIDAD</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-capitanes">
+                        <!-- Las filas se insertarán dinámicamente con JavaScript -->
+                    </tbody>
+                </table>
             </div>
         </section>
 
