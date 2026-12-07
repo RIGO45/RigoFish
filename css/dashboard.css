@@ -255,6 +255,7 @@ body {
     margin-bottom: 24px;
     flex-wrap: wrap;
     gap: 16px;
+    flex-shrink: 0;
 }
 
 .search-box {
@@ -320,8 +321,11 @@ body {
     box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     border: 1px solid #e2e8f0;
     overflow-x: auto;
+    overflow-y: auto;
     margin: 0 32px 32px;
     max-width: calc(100vw - 320px);
+    flex: 1;
+    min-height: 0;
 }
 
 .data-table {
