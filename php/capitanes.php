@@ -66,15 +66,34 @@ while ($fila = $resultado->fetch_assoc()) {
     // Estado de la libreta de mar
     $libretaVigente = (int)($fila['cartilla_vigente'] ?? 0);
     $fechaVencimiento = $fila['vencimiento_cartilla'] ?? null;
+    $hoy = new DateTime();
+    $mesDesdeAhora = (new DateTime())->modify('+30 days');
 
     if ($libretaVigente === 1 && !empty($fechaVencimiento)) {
-        $libretaEstado = 'Vigente (' . date('M Y', strtotime($fechaVencimiento)) . ')';
-        $libretaClase = 'libreta-vigente';
+        $fechaVenc = new DateTime($fechaVencimiento);
+        $diasRestantes = $fechaVenc->diff($hoy)->days;
+
+        if ($diasRestantes <= 30) {
+            // A menos de un mes para vencer - amarillo con advertencia
+            $libretaEstado = '⚠️ Por vencer (' . date('M Y', strtotime($fechaVencimiento)) . ')';
+            $libretaClase = 'libreta-por-vencer';
+        } else {
+            // Vigente con más de un mes - verde con escudo
+            $libretaEstado = '🛡️ Vigente (' . date('M Y', strtotime($fechaVencimiento)) . ')';
+            $libretaClase = 'libreta-vigente';
+        }
     } elseif (!empty($fechaVencimiento)) {
-        $libretaEstado = 'Por vencer (' . date('M Y', strtotime($fechaVencimiento)) . ')';
-        $libretaClase = 'libreta-por-vencer';
+        $fechaVenc = new DateTime($fechaVencimiento);
+        if ($fechaVenc < $hoy) {
+            // Ya venció - rojo con tacha
+            $libretaEstado = '❌ Vencida';
+            $libretaClase = 'libreta-vencida';
+        } else {
+            $libretaEstado = '⚠️ Por vencer (' . date('M Y', strtotime($fechaVencimiento)) . ')';
+            $libretaClase = 'libreta-por-vencer';
+        }
     } else {
-        $libretaEstado = 'Sin registro';
+        $libretaEstado = '⚠️ Sin registro';
         $libretaClase = 'libreta-sin-registro';
     }
 

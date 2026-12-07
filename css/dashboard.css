@@ -882,40 +882,47 @@ body {
 }
 
 /* ---------- Badges de Libreta de Mar ---------- */
-.libreta-vigente {
-    background-color: #d1fae5;
-    color: #065f46;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 600;
+.libreta-vigente,
+.libreta-por-vencer,
+.libreta-sin-registro,
+.libreta-vencida {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.libreta-vigente {
+    background-color: #d1fae5;
+    color: #065f46;
 }
 
 .libreta-por-vencer {
     background-color: #fef3c7;
     color: #92400e;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
 }
 
 .libreta-sin-registro {
     background-color: #f1f5f9;
     color: #64748b;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+}
+
+.libreta-vencida {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+/* Tamaño y alineación de emojis dentro de los badges */
+.libreta-vigente::before,
+.libreta-por-vencer::before,
+.libreta-sin-registro::before {
+    font-size: 16px;
+    line-height: 1;
+    display: inline-block;
 }
 
 /* ---------- Badges de Disponibilidad ---------- */
