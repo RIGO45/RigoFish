@@ -83,12 +83,30 @@
             </div>
         </header>
 
+        <!-- Vista: Dashboard (visible por defecto) -->
+        <section id="view-dashboard" class="view active">
+            <!-- Perfil activo y acciones rápidas -->
+            <section class="hero-section">
+                <div class="active-profile">
+                    <span class="profile-dot"></span>
+                    <span>Perfil activo: Hotel Mar de Cortés</span>
+                </div>
+                <div class="hero-actions">
+                    <button class="btn btn-primary">
+                        <span class="btn-icon">⚡</span>
+                        Asignación Automática
+                    </button>
+                    <button class="btn btn-outline">
+                        <span class="btn-icon">➕</span>
+                        Nuevo Huésped
+                    </button>
+                </div>
+            </section>
+
             <!-- Tarjetas de estadísticas -->
-            <!-- Tarjetas de resumen del Dashboard -->
             <section class="stats-grid" id="stats-grid">
                 <!-- Las tarjetas se cargarán dinámicamente con JavaScript -->
             </section>
-
         </section>
 
         <!-- Vista: Clientes (oculta por defecto) -->
@@ -183,7 +201,7 @@
             <div class="capture-form-container">
                 <div class="capture-form">
                     <h3 class="capture-form-title">Registrar Nueva Captura</h3>
-                    
+
                     <div class="form-grid">
                         <div class="form-group">
                             <label class="form-label">Seleccionar Cliente</label>
@@ -192,24 +210,24 @@
                             </select>
                             <span class="form-hint" id="cliente-info"></span>
                         </div>
-                        
+
                         <div class="form-group">
                             <label class="form-label">Especie Capturada</label>
                             <select class="form-select" id="select-especie-captura">
                                 <option value="">-- Elija una especie --</option>
                             </select>
                         </div>
-                        
+
                         <div class="form-group">
                             <label class="form-label">Peso de la Captura (kg)</label>
                             <input type="number" class="form-input" id="input-peso-captura" step="0.1" min="0" placeholder="0.0">
                         </div>
-                        
+
                         <div class="form-group">
                             <label class="form-label">Cantidad de Peces</label>
                             <input type="number" class="form-input" id="input-cantidad-captura" step="1" min="1" value="1">
                         </div>
-                        
+
                         <div class="form-group">
                             <label class="form-label">Fecha</label>
                             <input type="date" class="form-input" id="input-fecha-captura" value="">
@@ -273,7 +291,7 @@
                                 <th style="width: 14%;">PESO (KG)</th>
                                 <th style="width: 20%;">EMBARCACIÓN</th>
                                 <th style="width: 20%;">PASAJERO</th>
-                                <th style="width: 14%;">CANTIDAD</th>
+                                <th style="width: 14%;">CAPITÁN</th>
                             </tr>
                         </thead>
                         <tbody id="tbody-capturas">
