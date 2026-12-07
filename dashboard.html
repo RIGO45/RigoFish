@@ -92,6 +92,26 @@
                 <!-- Las tarjetas se cargarán dinámicamente con JavaScript -->
             </section>
 
+            <!-- Tarjeta de Condiciones Marinas (Open-Meteo) -->
+            <section class="clima-marino-section">
+                <div class="view-header">
+                    <div>
+                        <h2 class="view-title">🌊 Condiciones Marinas</h2>
+                        <p class="view-subtitle">Datos en tiempo real de Open-Meteo para Ensenada, Baja California</p>
+                    </div>
+                    <button class="btn btn-outline btn-sm" id="btn-refresh-clima">
+                        <span class="btn-icon">🔄</span>
+                        Actualizar
+                    </button>
+                </div>
+
+                <div class="clima-marino-grid" id="clima-marino-grid">
+                    <!-- Las tarjetas de clima se cargarán dinámicamente -->
+                    <div style="grid-column: 1/-1; text-align:center; color:#64748b; padding:40px;">
+                        Cargando condiciones marinas...
+                    </div>
+                </div>
+            </section>
         </section>
 
         <!-- Vista: Clientes (oculta por defecto) -->

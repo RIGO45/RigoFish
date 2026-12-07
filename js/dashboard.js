@@ -42,6 +42,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (viewName === 'dashboard') {
                 cambiarVista('view-dashboard', 'Dashboard Operativo', 'Resumen en tiempo real de huéspedes, flota y capturas');
                 cargarStats();
+                cargarClimaMarino();
             } else if (viewName === 'clientes') {
                 cambiarVista('view-clientes', 'Gestión de Clientes', 'Registro de huéspedes, habitaciones y control de peso acumulado');
                 cargarClientes();
@@ -897,6 +898,130 @@ document.addEventListener('DOMContentLoaded', function() {
             `;
             contenedor.appendChild(fila);
         });
+    }
+
+    // ==========================================
+    // CONDICIONES MARINAS (Open-Meteo)
+    // ==========================================
+
+    // Función para cargar condiciones marinas desde la API REST (PHP)
+    async function cargarClimaMarino() {
+        const contenedor = document.getElementById('clima-marino-grid');
+        contenedor.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:#64748b; padding:40px;">Cargando condiciones marinas...</div>';
+
+        try {
+            // Coordenadas en Bahía de Todos Santos, Ensenada
+            const lat = 31.8500;
+            const lon = -116.6500;
+
+            const respuesta = await fetch(`php/clima_openmeteo.php?lat=${lat}&lon=${lon}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!respuesta.ok) {
+                throw new Error(`Error HTTP: ${respuesta.status}`);
+            }
+
+            const clima = await respuesta.json();
+
+            if (!clima || !clima.exito) {
+                throw new Error(clima.mensaje || 'Respuesta inválida del servidor.');
+            }
+
+            // Tu PHP ya devuelve exactamente la estructura que espera renderizarClimaMarino()
+            renderizarClimaMarino(clima);
+
+        } catch (error) {
+            contenedor.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:#94a3b8; padding:40px;"><div style="font-size:48px;">🌊</div><div style="margin-top:16px; font-weight:600;">Datos marinos no disponibles</div><div style="margin-top:8px; color:#64748b;">No se pudo conectar con el servicio de clima.</div><div style="margin-top:8px; font-size:13px;">Prueba más tarde o verifica tu conexión a internet.</div></div>';
+            console.error('Error Clima Marino:', error);
+        }
+    }
+
+    // Función para renderizar las tarjetas de condiciones marinas
+    function renderizarClimaMarino(clima) {
+        const contenedor = document.getElementById('clima-marino-grid');
+        contenedor.innerHTML = '';
+
+        if (!clima || !clima.exito) {
+            contenedor.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:#64748b; padding:40px;">No se encontraron datos marinos.</div>';
+            return;
+        }
+
+        const olas = clima.olas ? clima.olas.valor : 0;
+        const periodo = clima.periodo_oleaje ? clima.periodo_oleaje.valor : 0;
+        const viento = clima.viento ? clima.viento.valor_knots : 0;
+        const vientoDireccion = clima.viento ? clima.viento.direccion_texto : 'N/D';
+        const agua = clima.temperatura_agua ? clima.temperatura_agua.valor : 0;
+        const estado = clima.estado_mar ? clima.estado_mar : { texto: 'N/D', clase: '', emoji: '❓' };
+
+        const tarjetas = [
+            {
+                icono: '🌊',
+                titulo: 'ALTURA DE OLAS',
+                valor: olas.toFixed(1),
+                unidad: 'm',
+                subtitulo: 'Olas significativas'
+            },
+            {
+                icono: '⏱️',
+                titulo: 'PERÍODO DE OLEAJE',
+                valor: periodo.toFixed(1),
+                unidad: 'seg',
+                subtitulo: 'Entre crestas de olas'
+            },
+            {
+                icono: '💨',
+                titulo: 'VIENTO',
+                valor: viento.toFixed(1),
+                unidad: 'kt',
+                subtitulo: vientoDireccion
+            },
+            {
+                icono: '🌡️',
+                titulo: 'TEMP. DEL AGUA',
+                valor: agua.toFixed(1),
+                unidad: '°C',
+                subtitulo: 'Superficie del mar'
+            },
+            {
+                icono: estado.emoji || '❓',
+                titulo: 'ESTADO DEL MAR',
+                valor: estado.texto || 'N/D',
+                unidad: '',
+                subtitulo: 'Condiciones de navegación',
+                esEstado: true,
+                claseEstado: estado.clase || ''
+            }
+        ];
+
+        tarjetas.forEach(tarjeta => {
+            const esValorTexto = tarjeta.esValorTexto || isNaN(parseFloat(tarjeta.valor));
+            const valorHTML = esValorTexto
+                ? `<div class="clima-valor">${escapeHtml(tarjeta.valor)}</div>`
+                : `<div class="clima-valor">${parseFloat(tarjeta.valor).toFixed(1)}</div><div class="clima-unidad">${escapeHtml(tarjeta.unidad)}</div>`;
+
+            const fila = document.createElement('div');
+            fila.className = 'clima-card' + (tarjeta.esEstado ? ' estado-mar-card ' + tarjeta.claseEstado : '');
+            fila.innerHTML = `
+                <div class="clima-icono">${escapeHtml(tarjeta.icono)}</div>
+                <div class="clima-titulo">${escapeHtml(tarjeta.titulo)}</div>
+                ${valorHTML}
+                <div class="clima-footer">${escapeHtml(tarjeta.subtitulo)}</div>
+            `;
+            contenedor.appendChild(fila);
+        });
+
+        // Event listener para el botón de actualizar clima
+        const btnRefreshClima = document.getElementById('btn-refresh-clima');
+        if (btnRefreshClima) {
+            btnRefreshClima.addEventListener('click', function(e) {
+                e.preventDefault();
+                cargarClimaMarino();
+            });
+        }
     }
 
     // Función auxiliar para escapar HTML y prevenir XSS

@@ -1085,6 +1085,99 @@ body {
     color: #94a3b8;
 }
 
+/* ---------- Condiciones Marinas (Open-Meteo) ---------- */
+.clima-marino-section {
+    margin: 0 32px 32px;
+    max-width: calc(100vw - 320px);
+    flex: 1;
+    min-height: 0;
+}
+
+.clima-marino-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.clima-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    border: 1px solid #f1f5f9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-height: 140px;
+    justify-content: center;
+}
+
+.clima-icono {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.clima-titulo {
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+
+.clima-valor {
+    font-size: 28px;
+    font-weight: 800;
+    color: #111827;
+    margin-bottom: 4px;
+}
+
+.clima-unidad {
+    font-size: 14px;
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+.clima-footer {
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 500;
+    margin-top: auto;
+}
+
+.estado-mar-card {
+    background-color: #f1f5f9;
+    border: 2px solid;
+    text-transform: uppercase;
+}
+
+.estado-mar-card.calmado {
+    background-color: #d1fae5;
+    border-color: #065f46;
+    color: #065f46;
+}
+
+.estado-mar-card.leve {
+    background-color: #fef3c7;
+    border-color: #92400e;
+    color: #92400e;
+}
+
+.estado-mar-card.agitado {
+    background-color: #fee2e2;
+    border-color: #991b1b;
+    color: #991b1b;
+}
+
+.estado-mar-card.peligro {
+    background-color: #fecaca;
+    border-color: #7f1d1d;
+    color: #7f1d1d;
+}
+
 /* ---------- Estilos específicos de tabla Capturas ---------- */
 .peso-captura {
     font-weight: 700;
