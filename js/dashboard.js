@@ -7,6 +7,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const pageTitle = document.getElementById('page-title');
     const pageSubtitle = document.getElementById('page-subtitle');
 
+    // Variable global para almacenar datos de clientes (usada por editar)
+    let clientesData = [];
+
     // Función para cambiar de vista
     function cambiarVista(viewId, titulo, subtitulo) {
         // Ocultar todas las vistas
@@ -99,6 +102,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (datos.exito) {
                 renderizarClientes(datos.clientes);
+                // Guardar datos en variable global para usar en editar
+                clientesData = datos.clientes;
                 // Actualizar el badge con el total real
                 const badge = document.getElementById('badge-clientes');
                 if (badge) badge.textContent = datos.total;
@@ -171,11 +176,18 @@ document.addEventListener('DOMContentLoaded', function() {
                             <span class="btn-icon">🎣</span>
                             Registrar Captura
                         </button>
+                        <button class="btn-editar" data-id="${cliente.id}">
+                            <span class="btn-icon">✏️</span>
+                            Editar
+                        </button>
                     </div>
                 </td>
             `;
             tbody.appendChild(fila);
         });
+
+        // Agregar event listeners a los botones "Editar"
+        agregarListenersEditar();
     }
 
     // Botón de agregar cliente (placeholder)
@@ -201,8 +213,82 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // ==========================================
-    // EMBARCACIONES
+    // FORMULARIO DE EDITAR CLIENTE
     // ==========================================
+
+    // Variables para rastrear modo editar
+    let modoEditar = false;
+    let idClienteEditar = null;
+
+    // Función para poner el formulario en modo editar
+    function modoEditarActivar(cliente) {
+        modoEditar = true;
+        idClienteEditar = cliente.id;
+
+        // Llenar el formulario con los datos del cliente
+        document.getElementById('reg-nombres').value = cliente.nombres || '';
+        document.getElementById('reg-apellido-p').value = cliente.apellido_p || '';
+        document.getElementById('reg-apellido-m').value = cliente.apellido_m || '';
+        document.getElementById('reg-telefono').value = cliente.telefono || '';
+        document.getElementById('reg-id-grupo').value = cliente.id_grupo || '';
+
+        // Llenar el campo estado (1=activo, 0=inactivo)
+        const selectEstado = document.getElementById('reg-estado');
+        if (selectEstado) {
+            selectEstado.value = cliente.estado !== null && cliente.estado !== undefined
+                ? cliente.estado.toString()
+                : '1';
+        }
+
+        // Cambiar el botón de "Registrar" a "Actualizar"
+        const btnRegistrar = document.getElementById('btn-registrar-cliente');
+        if (btnRegistrar) {
+            btnRegistrar.textContent = 'Actualizar Cliente';
+            btnRegistrar.classList.remove('btn-primary');
+            btnRegistrar.classList.add('btn-secondary');
+        }
+
+        // Mostrar el formulario
+        const form = document.querySelector('.capture-form');
+        if (form) form.style.display = 'block';
+    }
+
+    // Función para poner el formulario en modo crear
+    function modoCrearActivar() {
+        modoEditar = false;
+        idClienteEditar = null;
+
+        // Restablecer el botón
+        const btnRegistrar = document.getElementById('btn-registrar-cliente');
+        if (btnRegistrar) {
+            btnRegistrar.textContent = 'Registrar Cliente';
+            btnRegistrar.classList.remove('btn-secondary');
+            btnRegistrar.classList.add('btn-primary');
+        }
+    }
+
+    // Función para agregar event listeners a los botones "Editar" después de renderizar clientes
+    function agregarListenersEditar() {
+        const btnsEditar = document.querySelectorAll('.btn-editar');
+        btnsEditar.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const clienteId = this.getAttribute('data-id');
+
+                // Buscar los datos del cliente en la lista global (clientesData)
+                if (typeof clientesData !== 'undefined' && clientesData && clientesData.length > 0) {
+                    const cliente = clientesData.find(c => c.id == clienteId);
+                    if (cliente) {
+                        modoEditarActivar(cliente);
+                    }
+                }
+            });
+        });
+    }
+
+// ==========================================
+// EMBARCACIONES
+// ==========================================
 
     // Función para cargar embarcaciones desde la API REST
     async function cargarEmbarcaciones() {
@@ -527,7 +613,6 @@ document.addEventListener('DOMContentLoaded', function() {
     // FORMULARIO DE REGISTRO DE CAPTURA
     // ==========================================
 
-    let clientesData = [];
     let especiesData = [];
     let clienteSeleccionado = null;
     const LIMITE_HOTEL = 120; // kg
@@ -844,42 +929,88 @@ document.addEventListener('DOMContentLoaded', function() {
 
             enviando = true;
             btnRegistrarNuevo.disabled = true;
-            btnRegistrarNuevo.textContent = 'Registrando...';
 
             try {
-                const respuesta = await fetch('php/crear_cliente.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        nombres: nombres,
-                        apellido_p: apellidoP,
-                        apellido_m: apellidoM,
-                        telefono: telefono,
-                        id_grupo: parseInt(idGrupo),
-                        estado: parseInt(estado)
-                    })
-                });
+                // Determinar si estamos en modo editar o crear
+                if (modoEditar && idClienteEditar) {
+                    btnRegistrarNuevo.textContent = 'Actualizando...';
 
-                if (!respuesta.ok) {
-                    const textoError = await resp.text();
-                    mostrarMensajeRegistroCliente(`Error del servidor (${respuesta.status}): ${textoError}`, 'error');
-                    return;
-                }
+                    const respuesta = await fetch('php/editar_cliente.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            id: idClienteEditar,
+                            nombres: nombres,
+                            apellido_p: apellidoP,
+                            apellido_m: apellidoM,
+                            telefono: telefono,
+                            id_grupo: parseInt(idGrupo),
+                            estado: parseInt(estado)
+                        })
+                    });
 
-                const datos = await respuesta.json();
+                    if (!respuesta.ok) {
+                        const textoError = await resp.text();
+                        mostrarMensajeRegistroCliente(`Error del servidor (${respuesta.status}): ${textoError}`, 'error');
+                        return;
+                    }
 
-                if (datos.exito) {
-                    mostrarMensajeRegistroCliente('¡Cliente registrado correctamente!', 'exito');
-                    // Limpiar formulario
-                    document.getElementById('reg-nombres').value = '';
-                    document.getElementById('reg-apellido-p').value = '';
-                    document.getElementById('reg-apellido-m').value = '';
-                    document.getElementById('reg-telefono').value = '';
-                    document.getElementById('reg-id-grupo').value = '';
-                    // Recargar lista de clientes
-                    cargarClientes();
+                    const datos = await respuesta.json();
+
+                    if (datos.exito) {
+                        mostrarMensajeRegistroCliente('¡Cliente actualizado correctamente!', 'exito');
+                        // Restablecer modo crear
+                        modoCrearActivar();
+                        // Limpiar formulario
+                        document.getElementById('reg-nombres').value = '';
+                        document.getElementById('reg-apellido-p').value = '';
+                        document.getElementById('reg-apellido-m').value = '';
+                        document.getElementById('reg-telefono').value = '';
+                        document.getElementById('reg-id-grupo').value = '';
+                        document.getElementById('reg-estado').value = '1';
+                        // Recargar lista de clientes
+                        await cargarClientes();
+                    } else {
+                        mostrarMensajeRegistroCliente(datos.mensaje || 'Error al actualizar.', 'error');
+                    }
                 } else {
-                    mostrarMensajeRegistroCliente(datos.mensaje || 'Error al registrar.', 'error');
+                    // ===== MODO CREAR =====
+                    btnRegistrarNuevo.textContent = 'Registrando...';
+
+                    const respuesta = await fetch('php/crear_cliente.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            nombres: nombres,
+                            apellido_p: apellidoP,
+                            apellido_m: apellidoM,
+                            telefono: telefono,
+                            id_grupo: parseInt(idGrupo),
+                            estado: parseInt(estado)
+                        })
+                    });
+
+                    if (!respuesta.ok) {
+                        const textoError = await resp.text();
+                        mostrarMensajeRegistroCliente(`Error del servidor (${respuesta.status}): ${textoError}`, 'error');
+                        return;
+                    }
+
+                    const datos = await respuesta.json();
+
+                    if (datos.exito) {
+                        mostrarMensajeRegistroCliente('¡Cliente registrado correctamente!', 'exito');
+                        // Limpiar formulario
+                        document.getElementById('reg-nombres').value = '';
+                        document.getElementById('reg-apellido-p').value = '';
+                        document.getElementById('reg-apellido-m').value = '';
+                        document.getElementById('reg-telefono').value = '';
+                        document.getElementById('reg-id-grupo').value = '';
+                        // Recargar lista de clientes
+                        await cargarClientes();
+                    } else {
+                        mostrarMensajeRegistroCliente(datos.mensaje || 'Error al registrar.', 'error');
+                    }
                 }
             } catch (error) {
                 mostrarMensajeRegistroCliente('Error de conexión con el servidor.', 'error');
@@ -887,7 +1018,7 @@ document.addEventListener('DOMContentLoaded', function() {
             } finally {
                 enviando = false;
                 btnRegistrarNuevo.disabled = false;
-                btnRegistrarNuevo.textContent = 'Registrar Cliente';
+                btnRegistrarNuevo.textContent = modoEditar ? 'Actualizar Cliente' : 'Registrar Cliente';
             }
         });
 
@@ -898,7 +1029,9 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('reg-apellido-m').value = '';
             document.getElementById('reg-telefono').value = '';
             document.getElementById('reg-id-grupo').value = '';
+            document.getElementById('reg-estado').value = '1';
             document.getElementById('mensaje-registro-cliente').style.display = 'none';
+            modoCrearActivar();
         });
     }
 

@@ -36,6 +36,7 @@ $sql = "
         p.apellido_m,
         p.telefono,
         p.id_grupo,
+        p.estado,
         g.cantidad AS grupo_cantidad,
         g.fecha_llegada,
         g.fecha_ida,
