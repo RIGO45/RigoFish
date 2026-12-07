@@ -41,6 +41,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (viewName === 'dashboard') {
                 cambiarVista('view-dashboard', 'Dashboard Operativo', 'Resumen en tiempo real de huéspedes, flota y capturas');
+                cargarStats();
             } else if (viewName === 'clientes') {
                 cambiarVista('view-clientes', 'Gestión de Clientes', 'Registro de huéspedes, habitaciones y control de peso acumulado');
                 cargarClientes();
@@ -768,6 +769,134 @@ document.addEventListener('DOMContentLoaded', function() {
         mensaje.textContent = texto;
         mensaje.className = `mensaje-registro ${tipo}`;
         mensaje.style.display = 'block';
+    }
+
+    // ==========================================
+    // ESTADÍSTICAS DEL DASHBOARD
+    // ==========================================
+
+    // Función para cargar estadísticas desde la API REST
+    async function cargarStats() {
+        const contenedor = document.getElementById('stats-grid');
+        contenedor.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:#64748b; padding:40px;">Cargando estadísticas...</div>';
+
+        try {
+            const respuesta = await fetch('php/dashboard_stats.php', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const datos = await respuesta.json();
+
+            if (datos.exito) {
+                renderizarStats(datos.stats);
+            } else {
+                contenedor.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:#991b1b; padding:40px;">Error: ' + (datos.mensaje || 'No se pudieron cargar las estadísticas') + '</div>';
+            }
+        } catch (error) {
+            contenedor.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:#991b1b; padding:40px;">Error de conexión con el servidor.</div>';
+            console.error(error);
+        }
+    }
+
+    // Función para renderizar las tarjetas de estadísticas
+    function renderizarStats(stats) {
+        const contenedor = document.getElementById('stats-grid');
+        contenedor.innerHTML = '';
+
+        if (!stats) {
+            contenedor.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:#64748b; padding:40px;">No se encontraron estadísticas.</div>';
+            return;
+        }
+
+        // Definir las tarjetas con sus iconos y colores
+        const tarjetas = [
+            {
+                clave: 'capturas_hoy',
+                titulo: 'CAPTURAS HOY',
+                icono: '🐟',
+                valor: stats.capturas_hoy ? stats.capturas_hoy.valor : 0,
+                unidad: stats.capturas_hoy ? stats.capturas_hoy.unidad : 'kg',
+                subtitulo: stats.capturas_hoy ? stats.capturas_hoy.subtitulo : ''
+            },
+            {
+                clave: 'embarcaciones_mar',
+                titulo: 'EN MAR',
+                icono: '🚤',
+                valor: stats.embarcaciones_mar ? stats.embarcaciones_mar.valor : 0,
+                unidad: stats.embarcaciones_mar ? stats.embarcaciones_mar.unidad : 'barcos',
+                subtitulo: stats.embarcaciones_mar ? stats.embarcaciones_mar.subtitulo : ''
+            },
+            {
+                clave: 'clientes_activos',
+                titulo: 'CLIENTES ACTIVOS',
+                icono: '👥',
+                valor: stats.clientes_activos ? stats.clientes_activos.valor : 0,
+                unidad: stats.clientes_activos ? stats.clientes_activos.unidad : 'huéspedes',
+                subtitulo: stats.clientes_activos ? stats.clientes_activos.subtitulo : ''
+            },
+            {
+                clave: 'peso_mes',
+                titulo: 'PESO DEL MES',
+                icono: '⚖️',
+                valor: stats.peso_mes ? stats.peso_mes.valor : 0,
+                unidad: stats.peso_mes ? stats.peso_mes.unidad : 'kg',
+                subtitulo: stats.peso_mes ? stats.peso_mes.subtitulo : ''
+            },
+            {
+                clave: 'especie_top',
+                titulo: 'ESPECIE TOP',
+                icono: '🏆',
+                valor: stats.especie_top ? stats.especie_top.valor : 'N/A',
+                unidad: stats.especie_top ? stats.especie_top.unidad : 'kg',
+                subtitulo: stats.especie_top ? stats.especie_top.subtitulo : ''
+            },
+            {
+                clave: 'salidas_hoy',
+                titulo: 'SALIDAS HOY',
+                icono: '⛵',
+                valor: stats.salidas_hoy ? stats.salidas_hoy.valor : 0,
+                unidad: stats.salidas_hoy ? stats.salidas_hoy.unidad : 'embarcaciones',
+                subtitulo: stats.salidas_hoy ? stats.salidas_hoy.subtitulo : ''
+            },
+            {
+                clave: 'capitanes_disponibles',
+                titulo: 'CAPITANES LIBRES',
+                icono: '🧑‍✈️',
+                valor: stats.capitanes_disponibles ? stats.capitanes_disponibles.valor : 0,
+                unidad: stats.capitanes_disponibles ? stats.capitanes_disponibles.unidad : 'capitanes',
+                subtitulo: stats.capitanes_disponibles ? stats.capitanes_disponibles.subtitulo : ''
+            },
+            {
+                clave: 'cerca_limite',
+                titulo: 'CERCA LÍMITE',
+                icono: '⚠️',
+                valor: stats.cerca_limite ? stats.cerca_limite.valor : 0,
+                unidad: stats.cerca_limite ? stats.cerca_limite.unidad : 'clientes',
+                subtitulo: stats.cerca_limite ? stats.cerca_limite.subtitulo : ''
+            }
+        ];
+
+        tarjetas.forEach(tarjeta => {
+            const esValorTexto = isNaN(parseFloat(tarjeta.valor)) || tarjeta.valor.toString().includes(' ');
+            const valorHTML = esValorTexto
+                ? `<div class="stat-value">${escapeHtml(tarjeta.valor)}</div>`
+                : `<div class="stat-value">${parseFloat(tarjeta.valor).toLocaleString()}<span class="stat-unit"> ${tarjeta.unidad}</span></div>`;
+
+            const fila = document.createElement('div');
+            fila.className = 'stat-card';
+            fila.innerHTML = `
+                <div class="stat-header">
+                    <span class="stat-title">${escapeHtml(tarjeta.titulo)}</span>
+                    <span class="stat-icon">${escapeHtml(tarjeta.icono)}</span>
+                </div>
+                ${valorHTML}
+                <div class="stat-footer">${escapeHtml(tarjeta.subtitulo)}</div>
+            `;
+            contenedor.appendChild(fila);
+        });
     }
 
     // Función auxiliar para escapar HTML y prevenir XSS
