@@ -27,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 require_once 'config.php';
 
 // Consulta con JOINs para obtener información relacionada
+// Usamos subconsulta para obtener el peso acumulado sin duplicar filas por cada captura
 $sql = "
     SELECT
         p.id,
@@ -41,11 +42,15 @@ $sql = "
         g.fecha_ida,
         e.nombre AS embarcacion_nombre,
         e.matricula AS embarcacion_matricula,
-        rp.peso_kg AS captura_peso
+        COALESCE(rp_acumulado.peso_total, 0) AS captura_peso
     FROM pasajero p
     LEFT JOIN grupo g ON g.id = p.id_grupo
     LEFT JOIN embarcacion e ON e.id_pasajero = p.id OR e.id_pasajero2 = p.id OR e.id_pasajero3 = p.id
-    LEFT JOIN resultado_pesca rp ON rp.id_pasajero = p.id
+    LEFT JOIN (
+        SELECT id_pasajero, SUM(peso_kg) AS peso_total
+        FROM resultado_pesca
+        GROUP BY id_pasajero
+    ) rp_acumulado ON rp_acumulado.id_pasajero = p.id
     ORDER BY g.fecha_llegada DESC, p.id ASC
 ";
 

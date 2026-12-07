@@ -269,22 +269,108 @@
                 </div>
             </div>
 
-            <div class="table-container">
-                <table class="data-table" id="tabla-capturas">
-                    <thead>
-                        <tr>
-                            <th style="width: 12%;">FECHA</th>
-                            <th style="width: 20%;">ESPECIE</th>
-                            <th style="width: 14%;">PESO (KG)</th>
-                            <th style="width: 20%;">EMBARCACIÓN</th>
-                            <th style="width: 20%;">PASAJERO</th>
-                            <th style="width: 14%;">CAPITÁN</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tbody-capturas">
-                        <!-- Las filas se insertarán dinámicamente con JavaScript -->
-                    </tbody>
-                </table>
+            <!-- Formulario de registro de captura -->
+            <div class="capture-form-container">
+                <div class="capture-form">
+                    <h3 class="capture-form-title">Registrar Nueva Captura</h3>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Seleccionar Cliente</label>
+                            <select class="form-select" id="select-cliente-captura">
+                                <option value="">-- Elija un cliente --</option>
+                            </select>
+                            <span class="form-hint" id="cliente-info"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Especie Capturada</label>
+                            <select class="form-select" id="select-especie-captura">
+                                <option value="">-- Elija una especie --</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Peso de la Captura (kg)</label>
+                            <input type="number" class="form-input" id="input-peso-captura" step="0.1" min="0" placeholder="0.0">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Cantidad de Peces</label>
+                            <input type="number" class="form-input" id="input-cantidad-captura" step="1" min="1" value="1">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Fecha</label>
+                            <input type="date" class="form-input" id="input-fecha-captura" value="">
+                        </div>
+                    </div>
+
+                    <!-- Cálculo automático -->
+                    <div class="capture-calculo">
+                        <div class="calculo-item">
+                            <span class="calculo-label">Límite del Hotel:</span>
+                            <span class="calculo-valort" id="calculo-limite">120 kg</span>
+                        </div>
+                        <div class="calculo-item">
+                            <span class="calculo-label">Acumulado Actual:</span>
+                            <span class="calculo-valor" id="calculo-acumulado">0 kg</span>
+                        </div>
+                        <div class="calculo-item">
+                            <span class="calculo-label">Nueva Captura:</span>
+                            <span class="calculo-valor" id="calculo-nueva">0.0 kg</span>
+                        </div>
+                        <div class="calculo-item">
+                            <span class="calculo-label">Nuevo Total:</span>
+                            <span class="calculo-valor" id="calculo-total">0 kg</span>
+                        </div>
+                        <div class="calculo-item">
+                            <span class="calculo-label">Porcentaje del Límite:</span>
+                            <span class="calculo-valor" id="calculo-porcentaje">0%</span>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary" id="btn-registrar-captura">
+                            <span class="btn-icon">🎣</span>
+                            Registrar Captura
+                        </button>
+                        <button class="btn btn-outline" id="btn-limpiar-captura">
+                            Limpiar
+                        </button>
+                        <div id="mensaje-registro" class="mensaje-registro"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-section">
+                <div class="table-header">
+                    <span class="section-title">Historial de Capturas</span>
+                    <button class="btn btn-outline btn-sm" id="btn-refresh-capturas">
+                        <span class="btn-icon">🔄</span>
+                        Actualizar
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table" id="tabla-capturas">
+                        <thead>
+                            <tr>
+                                <th style="width: 12%;">FECHA</th>
+                                <th style="width: 20%;">ESPECIE</th>
+                                <th style="width: 14%;">PESO (KG)</th>
+                                <th style="width: 20%;">EMBARCACIÓN</th>
+                                <th style="width: 20%;">PASAJERO</th>
+                                <th style="width: 14%;">CANTIDAD</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-capturas">
+                            <!-- Las filas se insertarán dinámicamente con JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </section>
 

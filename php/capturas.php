@@ -1,6 +1,6 @@
 <?php
 // Endpoint API REST para listar capturas (resultado_pesca)
-// Devuelve fecha, especie, peso, embarcación, pasajero y capitán
+// Devuelve fecha, especie, peso, cantidad, embarcación y pasajero
 
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: GET, OPTIONS");
@@ -32,21 +32,18 @@ $sql = "
         rp.id,
         rp.fecha,
         rp.peso_kg,
+        pes.cantidad AS pescado_cantidad,
         e.nombre AS embarcacion_nombre,
         e.matricula AS embarcacion_matricula,
         p.nombres AS pasajero_nombres,
         p.apellido_p AS pasajero_apellido_p,
         p.apellido_m AS pasajero_apellido_m,
-        esp.nombre AS especie_nombre,
-        c.nombres AS capitan_nombres,
-        c.apellido_p AS capitan_apellido_p,
-        c.apellido_m AS capitan_apellido_m
+        esp.nombre AS especie_nombre
     FROM resultado_pesca rp
     LEFT JOIN embarcacion e ON e.id = rp.id_embarcacion
     LEFT JOIN pasajero p ON p.id = rp.id_pasajero
     LEFT JOIN pescado pes ON pes.id = rp.id_pescado
     LEFT JOIN especie esp ON esp.id = pes.id_especie
-    LEFT JOIN capitan c ON c.id = e.id_capitan
     ORDER BY rp.fecha DESC, rp.id DESC
 ";
 
@@ -68,15 +65,14 @@ while ($fila = $resultado->fetch_assoc()) {
     $pasajeroCompleto = trim($fila['pasajero_nombres'] . ' ' . $fila['pasajero_apellido_p'] . ' ' . $fila['pasajero_apellido_m']);
     $fila['pasajero_nombre_completo'] = !empty($pasajeroCompleto) ? $pasajeroCompleto : 'Sin pasajero';
 
-    // Nombre completo del capitán
-    $capitanCompleto = trim($fila['capitan_nombres'] . ' ' . $fila['capitan_apellido_p'] . ' ' . $fila['capitan_apellido_m']);
-    $fila['capitan_nombre_completo'] = !empty($capitanCompleto) ? $capitanCompleto : 'Sin capitán';
-
     // Nombre de la embarcación
     $fila['embarcacion_info'] = !empty($fila['embarcacion_nombre']) ? $fila['embarcacion_nombre'] : 'Sin asignar';
 
     // Especie
     $fila['especie_nombre'] = !empty($fila['especie_nombre']) ? $fila['especie_nombre'] : 'Sin especificar';
+
+    // Cantidad de pescado
+    $fila['pescado_cantidad'] = !empty($fila['pescado_cantidad']) ? (int)$fila['pescado_cantidad'] : 0;
 
     $capturas[] = $fila;
 }

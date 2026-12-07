@@ -53,6 +53,7 @@ document.addEventListener('DOMContentLoaded', function() {
             } else if (viewName === 'capturas') {
                 cambiarVista('view-capturas', 'Control de Capturas', 'Registro de capturas por embarcación, pasajero y especie');
                 cargarCapturas();
+                inicializarFormularioCaptura();
             } else {
                 // Para las demás vistas (capitanes, capturas) por ahora solo cambiamos el título
                 const titulos = {
@@ -241,6 +242,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 ? Math.round((emb.total_pasajeros / emb.capacidad_maxima) * 100)
                 : 0;
             const barraWidth = porcentaje + '%';
+            // Límite de peso es 120 kg POR PASAJERO, así que el límite total depende de cuántos pasajeros haya
+            const limitePesoPorPasajero = 120;
+            const limitePesoTotal = emb.total_pasajeros * limitePesoPorPasajero;
+            const pesoPorcentaje = limitePesoTotal > 0
+                ? Math.round((emb.peso_acumulado / limitePesoTotal) * 100)
+                : 0;
+            const pesoClase = pesoPorcentaje >= 100 ? 'peligro' : pesoPorcentaje >= 80 ? 'alerta' : '';
 
             // Mapeo de valores de BD (minúsculas) a valores para mostrar
             const estadoMapa = {
@@ -294,6 +302,15 @@ document.addEventListener('DOMContentLoaded', function() {
                     </div>
                     <div class="barra-ocupacion">
                         <div class="barra-ocupacion-fill" style="width: ${barraWidth};"></div>
+                    </div>
+                    <div class="peso-acumulado-section">
+                        <div class="peso-acumulado-label">
+                            <span>Peso Acumulado</span>
+                            <span class="peso-acumulado-valor">${emb.peso_acumulado.toFixed(1)} kg / ${limitePesoTotal} kg</span>
+                        </div>
+                        <div class="barra-peso">
+                            <div class="barra-peso-fill ${pesoClase}" style="width: ${pesoPorcentaje}%;"></div>
+                        </div>
                     </div>
                     <div class="tripulacion-section">
                         <span class="tripulacion-titulo">TRIPULACIÓN TURÍSTICA</span>
@@ -471,7 +488,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const peso = cap.peso_kg ? cap.peso_kg + ' kg' : '0 kg';
             const embarcacion = cap.embarcacion_info || 'Sin asignar';
             const pasajero = cap.pasajero_nombre_completo || 'Sin pasajero';
-            const capitan = cap.capitan_nombre_completo || 'Sin capitán';
+            const cantidad = cap.pescado_cantidad ? cap.pescado_cantidad : 0;
 
             const fila = document.createElement('tr');
             fila.innerHTML = `
@@ -491,11 +508,266 @@ document.addEventListener('DOMContentLoaded', function() {
                     <span class="pasajero-captura">${escapeHtml(pasajero)}</span>
                 </td>
                 <td>
-                    <span class="capitan-captura">${escapeHtml(capitan)}</span>
+                    <span class="cantidad-captura">${escapeHtml(cantidad)}</span>
                 </td>
             `;
             tbody.appendChild(fila);
         });
+    }
+
+    // ==========================================
+    // FORMULARIO DE REGISTRO DE CAPTURA
+    // ==========================================
+
+    let clientesData = [];
+    let especiesData = [];
+    let clienteSeleccionado = null;
+    const LIMITE_HOTEL = 120; // kg
+
+    // Función para inicializar el formulario de captura
+    async function inicializarFormularioCaptura() {
+        const selectCliente = document.getElementById('select-cliente-captura');
+        const selectEspecie = document.getElementById('select-especie-captura');
+        const inputPeso = document.getElementById('input-peso-captura');
+        const inputCantidad = document.getElementById('input-cantidad-captura');
+        const inputFecha = document.getElementById('input-fecha-captura');
+        const btnRegistrar = document.getElementById('btn-registrar-captura');
+        const btnLimpiar = document.getElementById('btn-limpiar-captura');
+
+        // CLONAR botones para eliminar event listeners previos (prevenir múltiples envíos)
+        const btnRegistrarNuevo = btnRegistrar.cloneNode(true);
+        btnRegistrar.parentNode.replaceChild(btnRegistrarNuevo, btnRegistrar);
+        const btnLimpiarNuevo = btnLimpiar.cloneNode(true);
+        btnLimpiar.parentNode.replaceChild(btnLimpiarNuevo, btnLimpiar);
+
+        // Bandera para prevenir envíos múltiples simultáneos
+        let enviando = false;
+
+        // Establecer fecha por defecto (hoy)
+        const hoy = new Date().toISOString().split('T')[0];
+        inputFecha.value = hoy;
+
+        // Cargar clientes
+        try {
+            const respClientes = await fetch('php/capturas_clientes.php', {
+                method: 'GET',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            const datosClientes = await respClientes.json();
+
+            if (datosClientes.exito) {
+                clientesData = datosClientes.clientes;
+                selectCliente.innerHTML = '<option value="">-- Elija un cliente --</option>';
+                clientesData.forEach(c => {
+                    const option = document.createElement('option');
+                    option.value = c.id;
+                    option.textContent = `${c.nombre_completo} (Acum: ${c.peso_acumulado} kg)`;
+                    option.dataset.pesoAcumulado = c.peso_acumulado;
+                    selectCliente.appendChild(option);
+                });
+            }
+        } catch (error) {
+            console.error('Error cargando clientes:', error);
+        }
+
+        // Cargar especies
+        try {
+            const respEspecies = await fetch('php/especies.php', {
+                method: 'GET',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            const datosEspecies = await respEspecies.json();
+
+            if (datosEspecies.exito) {
+                especiesData = datosEspecies.especies;
+                selectEspecie.innerHTML = '<option value="">-- Elija una especie --</option>';
+                especiesData.forEach(e => {
+                    const option = document.createElement('option');
+                    option.value = e.id;
+                    option.textContent = e.nombre;
+                    selectEspecie.appendChild(option);
+                });
+            }
+        } catch (error) {
+            console.error('Error cargando especies:', error);
+        }
+
+        // Event listeners para cálculo en tiempo real
+        selectCliente.addEventListener('change', function() {
+            const id = this.value;
+            clienteSeleccionado = clientesData.find(c => c.id == id) || null;
+
+            const hint = document.getElementById('cliente-info');
+            const pesoAcumSpan = document.getElementById('calculo-acumulado');
+
+            if (clienteSeleccionado) {
+                hint.textContent = `Tel: ${clienteSeleccionado.telefono} · Acumulado: ${clienteSeleccionado.peso_acumulado} kg`;
+                hint.style.color = '#065f46';
+                pesoAcumSpan.textContent = `${clienteSeleccionado.peso_acumulado} kg`;
+                pesoAcumSpan.style.color = '#065f46';
+            } else {
+                hint.textContent = '';
+                pesoAcumSpan.textContent = '0 kg';
+                pesoAcumSpan.style.color = '#0f172a';
+            }
+
+            actualizarCalculo();
+        });
+
+        inputPeso.addEventListener('input', actualizarCalculo);
+        inputCantidad.addEventListener('input', actualizarCalculo);
+        selectEspecie.addEventListener('change', actualizarCalculo);
+
+        // Botón registrar - con prevención de envíos múltiples
+        btnRegistrarNuevo.addEventListener('click', async function(e) {
+            e.preventDefault();
+
+            // Si ya se está enviando, ignorar clicks adicionales
+            if (enviando) {
+                return;
+            }
+
+            const mensaje = document.getElementById('mensaje-registro');
+            mensaje.style.display = 'none';
+            mensaje.className = 'mensaje-registro';
+
+            if (!clienteSeleccionado) {
+                mostrarMensajeRegistro('Por favor seleccione un cliente.', 'error');
+                return;
+            }
+
+            const idEspecie = selectEspecie.value;
+            if (!idEspecie) {
+                mostrarMensajeRegistro('Por favor seleccione una especie.', 'error');
+                return;
+            }
+
+            const peso = parseFloat(inputPeso.value);
+            if (!peso || peso <= 0) {
+                mostrarMensajeRegistro('Ingrese un peso válido mayor a 0.', 'error');
+                return;
+            }
+
+            const cantidad = parseInt(inputCantidad.value) || 1;
+            if (!cantidad || cantidad < 1) {
+                mostrarMensajeRegistro('Ingrese una cantidad válida mayor a 0.', 'error');
+                return;
+            }
+
+            const fecha = inputFecha.value || hoy;
+
+            // Deshabilitar botón y marcar como enviando
+            enviando = true;
+            btnRegistrarNuevo.disabled = true;
+            btnRegistrarNuevo.textContent = 'Registrando...';
+
+            try {
+                const resp = await fetch('php/registrar_captura.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id_pasajero: clienteSeleccionado.id,
+                        id_especie: parseInt(idEspecie),
+                        peso_kg: peso,
+                        cantidad: cantidad,
+                        fecha: fecha
+                    })
+                });
+
+                if (!resp.ok) {
+                    const textoError = await resp.text();
+                    mostrarMensajeRegistro(`Error del servidor (${resp.status}): ${textoError}`, 'error');
+                    console.error('Error HTTP:', resp.status, textoError);
+                    return;
+                }
+
+                const datos = await resp.json();
+
+                if (datos.exito) {
+                    mostrarMensajeRegistro('¡Captura registrada correctamente!', 'exito');
+                    // Limpiar formulario
+                    selectCliente.value = '';
+                    selectEspecie.value = '';
+                    inputPeso.value = '';
+                    inputCantidad.value = '1';
+                    clienteSeleccionado = null;
+                    document.getElementById('cliente-info').textContent = '';
+                    document.getElementById('calculo-acumulado').textContent = '0 kg';
+                    document.getElementById('calculo-nueva').textContent = '0.0 kg';
+                    document.getElementById('calculo-total').textContent = '0 kg';
+                    document.getElementById('calculo-porcentaje').textContent = '0%';
+                    document.getElementById('progress-fill').style.width = '0%';
+                    document.getElementById('progress-fill').className = 'progress-fill';
+
+                    // Recargar capturas
+                    cargarCapturas();
+                } else {
+                    mostrarMensajeRegistro(datos.mensaje || 'Error al registrar.', 'error');
+                }
+            } catch (error) {
+                mostrarMensajeRegistro('Error de conexión con el servidor. Verifique que Apache y PHP estén ejecutándose.', 'error');
+                console.error(error);
+            } finally {
+                // Re-habilitar botón y limpiar bandera
+                enviando = false;
+                btnRegistrarNuevo.disabled = false;
+                btnRegistrarNuevo.textContent = 'Registrar Captura';
+            }
+        });
+
+        // Botón limpiar
+        btnLimpiarNuevo.addEventListener('click', function(e) {
+            e.preventDefault();
+            selectCliente.value = '';
+            selectEspecie.value = '';
+            inputPeso.value = '';
+            inputCantidad.value = '1';
+            clienteSeleccionado = null;
+            document.getElementById('cliente-info').textContent = '';
+            document.getElementById('calculo-acumulado').textContent = '0 kg';
+            document.getElementById('calculo-nueva').textContent = '0.0 kg';
+            document.getElementById('calculo-total').textContent = '0 kg';
+            document.getElementById('calculo-porcentaje').textContent = '0%';
+            document.getElementById('progress-fill').style.width = '0%';
+            document.getElementById('progress-fill').className = 'progress-fill';
+            document.getElementById('mensaje-registro').style.display = 'none';
+        });
+    }
+
+    // Función para actualizar el cálculo en tiempo real
+    function actualizarCalculo() {
+        const pesoAcumulado = clienteSeleccionado ? clienteSeleccionado.peso_acumulado : 0;
+        const pesoNueva = parseFloat(document.getElementById('input-peso-captura').value) || 0;
+        const cantidad = parseInt(document.getElementById('input-cantidad-captura').value) || 1;
+        const nuevoTotal = pesoAcumulado + pesoNueva;
+        const porcentaje = Math.min(Math.round((nuevoTotal / LIMITE_HOTEL) * 100), 100);
+
+        // Actualizar valores en pantalla (peso es independiente de cantidad)
+        document.getElementById('calculo-acumulado').textContent = `${pesoAcumulado} kg`;
+        document.getElementById('calculo-nueva').textContent = `${pesoNueva.toFixed(1)} kg`;
+        document.getElementById('calculo-total').textContent = `${nuevoTotal.toFixed(1)} kg`;
+        document.getElementById('calculo-porcentaje').textContent = `${porcentaje}%`;
+
+        // Actualizar barra de progreso
+        const progressFill = document.getElementById('progress-fill');
+        progressFill.style.width = `${porcentaje}%`;
+
+        // Cambiar color según el porcentaje
+        if (porcentaje >= 100) {
+            progressFill.className = 'progress-fill peligro';
+        } else if (porcentaje >= 80) {
+            progressFill.className = 'progress-fill alerta';
+        } else {
+            progressFill.className = 'progress-fill';
+        }
+    }
+
+    // Función para mostrar mensaje de registro
+    function mostrarMensajeRegistro(texto, tipo) {
+        const mensaje = document.getElementById('mensaje-registro');
+        mensaje.textContent = texto;
+        mensaje.className = `mensaje-registro ${tipo}`;
+        mensaje.style.display = 'block';
     }
 
     // Función auxiliar para escapar HTML y prevenir XSS

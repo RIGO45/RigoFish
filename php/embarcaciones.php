@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 // Incluir configuración de la base de datos
 require_once 'config.php';
 
-// Consulta a embarcaciones con JOINs para obtener nombres de pasajeros
+// Consulta a embarcaciones con JOINs para obtener nombres de pasajeros y peso acumulado
 $sql = "
     SELECT
         e.id,
@@ -45,12 +45,19 @@ $sql = "
         p3.apellido_m AS pasajero3_apellido_m,
         c.nombres AS capitan_nombres,
         c.apellido_p AS capitan_apellido_p,
-        c.apellido_m AS capitan_apellido_m
+        c.apellido_m AS capitan_apellido_m,
+        COALESCE(SUM(rp.peso_kg), 0) AS peso_acumulado
     FROM embarcacion e
     LEFT JOIN pasajero p1 ON p1.id = e.id_pasajero
     LEFT JOIN pasajero p2 ON p2.id = e.id_pasajero2
     LEFT JOIN pasajero p3 ON p3.id = e.id_pasajero3
     LEFT JOIN capitan c ON c.id = e.id_capitan
+    LEFT JOIN resultado_pesca rp ON rp.id_embarcacion = e.id
+    GROUP BY e.id, e.nombre, e.matricula, e.estado, e.id_capitan, 
+             p1.nombres, p1.apellido_p, p1.apellido_m,
+             p2.nombres, p2.apellido_p, p2.apellido_m,
+             p3.nombres, p3.apellido_p, p3.apellido_m,
+             c.nombres, c.apellido_p, c.apellido_m
     ORDER BY e.id ASC
 ";
 
@@ -96,6 +103,7 @@ while ($fila = $resultado->fetch_assoc()) {
     $fila['total_pasajeros'] = count($pasajeros);
     $fila['capacidad_maxima'] = $capacidadMaxima;
     $fila['estado'] = $estadoDB;
+    $fila['peso_acumulado'] = (float)($fila['peso_acumulado'] ?? 0);
 
     $embarcaciones[] = $fila;
 }

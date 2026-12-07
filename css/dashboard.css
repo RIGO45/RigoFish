@@ -707,6 +707,7 @@ body {
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    min-height: 420px;
 }
 
 .tarjeta-header {
@@ -814,6 +815,50 @@ body {
     background-color: #0284c7;
     border-radius: 3px;
     transition: width 0.5s ease;
+}
+
+/* Barra de progreso de peso acumulado */
+.peso-acumulado-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.peso-acumulado-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.peso-acumulado-valor {
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.barra-peso {
+    width: 100%;
+    height: 6px;
+    background-color: #e2e8f0;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.barra-peso-fill {
+    height: 100%;
+    background-color: #06b6d4;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+}
+
+.barra-peso-fill.peligro {
+    background-color: #ef4444;
+}
+
+.barra-peso-fill.alerta {
+    background-color: #f59e0b;
 }
 
 .tripulacion-section {
@@ -990,6 +1035,207 @@ body {
     font-size: 13px;
     color: #475569;
     font-weight: 500;
+}
+
+.cantidad-captura {
+    font-size: 13px;
+    color: #475569;
+    font-weight: 600;
+    background-color: #f1f5f9;
+    padding: 4px 10px;
+    border-radius: 6px;
+    display: inline-block;
+}
+
+/* ---------- Formulario de Registro de Captura ---------- */
+.capture-form-container {
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    border: 1px solid #f1f5f9;
+    margin: 0 32px 24px;
+    max-width: calc(100vw - 320px);
+    overflow: hidden;
+}
+
+.capture-form {
+    padding: 24px 32px;
+}
+
+.capture-form-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.capture-form-title::before {
+    content: '🎣';
+    font-size: 20px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.form-select,
+.form-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #0f172a;
+    background-color: #ffffff;
+    transition: all 0.2s;
+}
+
+.form-select:focus,
+.form-input:focus {
+    outline: none;
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+.form-hint {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 4px;
+}
+
+.capture-calculo {
+    background-color: #f8fafc;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+    border: 1px solid #f1f5f9;
+}
+
+.calculo-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 6px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.calculo-item:last-child {
+    border-bottom: none;
+}
+
+.calculo-label {
+    font-size: 13px;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.calculo-valor {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.calculo-valort {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background-color: #e2e8f0;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.progress-fill {
+    height: 100%;
+    background-color: #0284c7;
+    border-radius: 4px;
+    transition: width 0.5s ease, background-color 0.3s ease;
+}
+
+.progress-fill.peligro {
+    background-color: #ef4444;
+}
+
+.progress-fill.alerta {
+    background-color: #f59e0b;
+}
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.btn-sm {
+    padding: 8px 16px;
+    font-size: 13px;
+}
+
+.mensaje-registro {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    display: none;
+}
+
+.mensaje-registro.exito {
+    background-color: #d1fae5;
+    color: #065f46;
+    border: 1px solid #bbf7d0;
+    display: block;
+}
+
+.mensaje-registro.error {
+    background-color: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    display: block;
+}
+
+.table-section {
+    margin: 0 32px 32px;
+}
+
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 0;
+}
+
+.section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
 }
 
 /* ---------- Estilos específicos de tabla Capitanes ---------- */
