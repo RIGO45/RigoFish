@@ -54,14 +54,27 @@
             <p id="page-subtitle" class="page-subtitle">Resumen en tiempo real de huéspedes, flota y capturas</p>
 
             <div class="header-actions">
-                <div class="weather-info">
-                    <span class="weather-icon">🌊</span>
-                    <span>Mar: 0.8m · Viento: 7 kt</span>
-                </div>
-                <div class="hotel-selector">
-                    <span class="hotel-icon">🏨</span>
-                    <span>Hotel: Hotel Mar de Cortés (120 kg)</span>
-                    <span class="dropdown-arrow">▼</span>
+                <div class="clima-header" id="clima-header">
+                    <div class="clima-item">
+                        <span class="clima-icono">🌊</span>
+                        <span class="clima-valor" id="clima-olas">-- m</span>
+                        <span class="clima-texto">Olas</span>
+                    </div>
+                    <div class="clima-item">
+                        <span class="clima-icono">💨</span>
+                        <span class="clima-valor" id="clima-viento">-- kt</span>
+                        <span class="clima-texto">Viento</span>
+                    </div>
+                    <div class="clima-item">
+                        <span class="clima-icono">🌡️</span>
+                        <span class="clima-valor" id="clima-agua">-- °C</span>
+                        <span class="clima-texto">Agua</span>
+                    </div>
+                    <div class="clima-item">
+                        <span class="clima-icono">⏱️</span>
+                        <span class="clima-valor" id="clima-periodo">-- seg</span>
+                        <span class="clima-texto">Oleaje</span>
+                    </div>
                 </div>
             </div>
         </header>
@@ -92,26 +105,6 @@
                 <!-- Las tarjetas se cargarán dinámicamente con JavaScript -->
             </section>
 
-            <!-- Tarjeta de Condiciones Marinas (Open-Meteo) -->
-            <section class="clima-marino-section">
-                <div class="view-header">
-                    <div>
-                        <h2 class="view-title">🌊 Condiciones Marinas</h2>
-                        <p class="view-subtitle">Datos en tiempo real de Open-Meteo para Ensenada, Baja California</p>
-                    </div>
-                    <button class="btn btn-outline btn-sm" id="btn-refresh-clima">
-                        <span class="btn-icon">🔄</span>
-                        Actualizar
-                    </button>
-                </div>
-
-                <div class="clima-marino-grid" id="clima-marino-grid">
-                    <!-- Las tarjetas de clima se cargarán dinámicamente -->
-                    <div style="grid-column: 1/-1; text-align:center; color:#64748b; padding:40px;">
-                        Cargando condiciones marinas...
-                    </div>
-                </div>
-            </section>
         </section>
 
         <!-- Vista: Clientes (oculta por defecto) -->

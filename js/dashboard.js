@@ -46,16 +46,20 @@ document.addEventListener('DOMContentLoaded', function() {
             } else if (viewName === 'clientes') {
                 cambiarVista('view-clientes', 'Gestión de Clientes', 'Registro de huéspedes, habitaciones y control de peso acumulado');
                 cargarClientes();
+                cargarClimaMarino();
             } else if (viewName === 'embarcaciones') {
                 cambiarVista('view-embarcaciones', 'Gestión de Embarcaciones', 'Flota de embarcaciones, pasajeros asignados y estados');
                 cargarEmbarcaciones();
+                cargarClimaMarino();
             } else if (viewName === 'capitanes') {
                 cambiarVista('view-capitanes', 'Capitanes y Tripulación', 'Control de matrículas federales y vigencia de Libreta de Mar');
                 cargarCapitanes();
+                cargarClimaMarino();
             } else if (viewName === 'capturas') {
                 cambiarVista('view-capturas', 'Control de Capturas', 'Registro de capturas por embarcación, pasajero y especie');
                 cargarCapturas();
                 inicializarFormularioCaptura();
+                cargarClimaMarino();
             } else {
                 // Para las demás vistas (capitanes, capturas) por ahora solo cambiamos el título
                 const titulos = {
@@ -64,6 +68,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 };
                 const [t, s] = titulos[viewName] || [viewName, ''];
                 cambiarVista(`view-${viewName}`, t, s);
+                cargarClimaMarino();
             }
         });
     });
@@ -907,7 +912,6 @@ document.addEventListener('DOMContentLoaded', function() {
     // Función para cargar condiciones marinas desde la API REST (PHP)
     async function cargarClimaMarino() {
         const contenedor = document.getElementById('clima-marino-grid');
-        contenedor.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:#64748b; padding:40px;">Cargando condiciones marinas...</div>';
 
         try {
             // Coordenadas en Bahía de Todos Santos, Ensenada
@@ -931,18 +935,21 @@ document.addEventListener('DOMContentLoaded', function() {
                 throw new Error(clima.mensaje || 'Respuesta inválida del servidor.');
             }
 
-            // Tu PHP ya devuelve exactamente la estructura que espera renderizarClimaMarino()
+            // Renderizar en el header superior
             renderizarClimaMarino(clima);
+            renderizarClimaHeader(clima);
 
         } catch (error) {
-            contenedor.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:#94a3b8; padding:40px;"><div style="font-size:48px;">🌊</div><div style="margin-top:16px; font-weight:600;">Datos marinos no disponibles</div><div style="margin-top:8px; color:#64748b;">No se pudo conectar con el servicio de clima.</div><div style="margin-top:8px; font-size:13px;">Prueba más tarde o verifica tu conexión a internet.</div></div>';
+            renderizarClimaHeaderError();
             console.error('Error Clima Marino:', error);
         }
     }
 
-    // Función para renderizar las tarjetas de condiciones marinas
+    // Función para renderizar las tarjetas de condiciones marinas (mantener para compatibilidad)
     function renderizarClimaMarino(clima) {
         const contenedor = document.getElementById('clima-marino-grid');
+        if (!contenedor) return;
+
         contenedor.innerHTML = '';
 
         if (!clima || !clima.exito) {
@@ -1013,15 +1020,41 @@ document.addEventListener('DOMContentLoaded', function() {
             `;
             contenedor.appendChild(fila);
         });
+    }
 
-        // Event listener para el botón de actualizar clima
-        const btnRefreshClima = document.getElementById('btn-refresh-clima');
-        if (btnRefreshClima) {
-            btnRefreshClima.addEventListener('click', function(e) {
-                e.preventDefault();
-                cargarClimaMarino();
-            });
+    // Función para renderizar el clima en el header superior de cada pestaña
+    function renderizarClimaHeader(clima) {
+        if (!clima || !clima.exito) {
+            renderizarClimaHeaderError();
+            return;
         }
+
+        const olas = clima.olas ? clima.olas.valor : 0;
+        const viento = clima.viento ? clima.viento.valor_knots : 0;
+        const agua = clima.temperatura_agua ? clima.temperatura_agua.valor : 0;
+        const periodo = clima.periodo_oleaje ? clima.periodo_oleaje.valor : 0;
+
+        const elOlas = document.getElementById('clima-olas');
+        const elViento = document.getElementById('clima-viento');
+        const elAgua = document.getElementById('clima-agua');
+        const elPeriodo = document.getElementById('clima-periodo');
+
+        if (elOlas) elOlas.textContent = olas.toFixed(1) + ' m';
+        if (elViento) elViento.textContent = viento.toFixed(1) + ' kt';
+        if (elAgua) elAgua.textContent = agua.toFixed(1) + ' °C';
+        if (elPeriodo) elPeriodo.textContent = periodo.toFixed(1) + ' seg';
+    }
+
+    function renderizarClimaHeaderError() {
+        const elOlas = document.getElementById('clima-olas');
+        const elViento = document.getElementById('clima-viento');
+        const elAgua = document.getElementById('clima-agua');
+        const elPeriodo = document.getElementById('clima-periodo');
+
+        if (elOlas) elOlas.textContent = '-- m';
+        if (elViento) elViento.textContent = '-- kt';
+        if (elAgua) elAgua.textContent = '-- °C';
+        if (elPeriodo) elPeriodo.textContent = '-- seg';
     }
 
     // Función auxiliar para escapar HTML y prevenir XSS
