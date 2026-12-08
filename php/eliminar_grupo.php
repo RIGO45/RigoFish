@@ -29,18 +29,8 @@ require_once 'auth.php';
 exigirAdmin();
 
 // Leer los datos JSON enviados desde JavaScript
-$input = file_get_contents("php://input");
-$datos = json_decode($input, true);
-
-// Si no se recibió JSON válido, intentar leer de _POST (fallback)
-if ($datos === null && !empty($_POST)) {
-    $datos = $_POST;
-}
-
+$datos = json_decode(file_get_contents("php://input"), true);
 $id = isset($datos['id']) ? (int)$datos['id'] : 0;
-
-// Depuración: log del ID recibido (para desarrollo)
-error_log("Eliminar grupo - ID recibido: " . $id);
 
 if ($id <= 0) {
     http_response_code(400);

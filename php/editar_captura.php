@@ -90,7 +90,7 @@ if ($cantidad <= 0) {
 }
 
 // Verificar que la captura exista y obtener su id_pescado actual
-$stmtCheck = $conexion->prepare("SELECT id_pescado, id_pasajero FROM resultado_pesca WHERE id = ?");
+$stmtCheck = $conexion->prepare("SELECT id_pescado FROM resultado_pesca WHERE id = ?");
 $stmtCheck->bind_param("i", $id);
 $stmtCheck->execute();
 $resultCheck = $stmtCheck->get_result();

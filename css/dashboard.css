@@ -174,7 +174,7 @@ body {
     gap: 2px;
 }
 
-.grupo-badge {
+.grupo-badge, .grupo-id {
     display: inline-block;
     width: fit-content;
     padding: 0.2rem 0.6rem;
@@ -182,7 +182,27 @@ body {
     background-color: #f1f5f9;
     color: #334155;
     font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.grupo-cantidad {
     font-weight: 600;
+    color: #0f172a;
+}
+
+.grupo-fecha {
+    font-size: 0.8rem;
+    color: #475569;
+}
+
+.grupo-pasajeros {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 9999px;
+    background-color: var(--brand-accent-soft);
+    color: var(--brand-accent-text);
+    font-size: 0.75rem;
+    font-weight: 700;
 }
 
 .grupo-fechas, .embarcacion-matricula {
@@ -487,7 +507,7 @@ body {
 
 /* ---------- Badges de Capitanes ---------- */
 .libreta-vigente, .libreta-por-vencer, .libreta-sin-registro, .libreta-vencida,
-.disponibilidad-en-mar, .disponibilidad-disponible, .disponibilidad-descanso, .disponibilidad-sin-embarcacion {
+.disponibilidad-sin-embarcacion {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -498,18 +518,12 @@ body {
     white-space: nowrap;
 }
 
-.libreta-vigente, .disponibilidad-disponible { background-color: #d1fae5; color: #065f46; }
+.libreta-vigente { background-color: #d1fae5; color: #065f46; }
 .libreta-por-vencer { background-color: #fef3c7; color: #92400e; }
 .libreta-vencida { background-color: #fee2e2; color: #991b1b; }
 .libreta-sin-registro, .disponibilidad-sin-embarcacion { background-color: #f1f5f9; color: #64748b; }
-.disponibilidad-en-mar { background-color: #e0f2fe; color: #075985; }
-.disponibilidad-descanso { background-color: #e2e8f0; color: #334155; }
 
-/* ---------- Barra de progreso de Capturas y Mensajes ---------- */
-.progress-fill { background-color: #10b981; }
-.progress-fill.alerta { background-color: #f59e0b; }
-.progress-fill.peligro { background-color: #ef4444; }
-
+/* ---------- Mensajes ---------- */
 .mensaje-registro, .mensaje-tabla {
     padding: 0.65rem 1rem;
     border-radius: 0.75rem;
@@ -530,7 +544,7 @@ body {
     color: #991b1b;
 }
 
-/* ---------- Barra de progreso de Capturas y Mensajes ---------- */
+/* ---------- Barra de progreso de Capturas ---------- */
 .progress-bar {
     width: 100%;
     height: 0.75rem;
@@ -557,8 +571,6 @@ body {
 
 /* ---------- Permisos por Rol (Solo lectura para Consultor y Capitán) ---------- */
 body.solo-lectura .capture-form-container,
-body.solo-lectura .hero-actions,
-body.solo-lectura #btn-agregar-cliente,
 body.solo-lectura .btn-registrar-captura,
 body.solo-lectura .btn-editar,
 body.solo-lectura .btn-eliminar,

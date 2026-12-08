@@ -35,7 +35,6 @@ if ($usuarioActual['rol'] === 'capitan') {
 }
 
 // Consulta con JOINs para obtener información relacionada
-// Usamos subconsulta para obtener el peso acumulado sin duplicar filas por cada captura
 $sql = "
     SELECT
         p.id,
@@ -80,7 +79,6 @@ if (!$resultado) {
 
 $clientes = [];
 while ($fila = $resultado->fetch_assoc()) {
-    // Información del grupo (en lugar de habitación simulada)
     if (!empty($fila['id_grupo'])) {
         $fila['grupo_info'] = 'Grupo #' . $fila['id_grupo'];
         if (!empty($fila['fecha_llegada']) && !empty($fila['fecha_ida'])) {
@@ -97,7 +95,6 @@ while ($fila = $resultado->fetch_assoc()) {
         $fila['grupo_fechas'] = '-';
     }
 
-    // Si no hay embarcación asignada, marcar como sin asignar
     if (empty($fila['embarcacion_nombre'])) {
         $fila['embarcacion_nombre'] = 'Sin asignar';
         $fila['embarcacion_matricula'] = '';
@@ -105,9 +102,15 @@ while ($fila = $resultado->fetch_assoc()) {
         $fila['embarcacion_matricula'] = $fila['embarcacion_matricula'] ?? 'Sin matrícula';
     }
 
-    // Si no hay peso de captura, usar 0
     $fila['captura_peso'] = $fila['captura_peso'] ?? 0;
     $fila['captura_porcentaje'] = round(($fila['captura_peso'] / 120) * 100, 0);
+
+    // Ocultar datos sensibles al rol capitán antes de construir el arreglo final
+    if ($usuarioActual['rol'] === 'capitan') {
+        $fila['telefono'] = 'Confidencial';
+        $fila['grupo_info'] = 'Privado';
+        $fila['grupo_fechas'] = '-';
+    }
 
     $clientes[] = [
         'id' => $fila['id'],
@@ -127,12 +130,6 @@ while ($fila = $resultado->fetch_assoc()) {
         'captura_peso' => (float)$fila['captura_peso'],
         'captura_porcentaje' => $fila['captura_porcentaje']
     ];
-
-    if ($usuarioActual['rol'] === 'capitan') {
-    $fila['telefono'] = 'Confidencial';
-    $fila['grupo_info'] = 'Privado';
-    $fila['grupo_fechas'] = '-';
-    }
 }
 
 echo json_encode([

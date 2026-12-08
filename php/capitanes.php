@@ -26,12 +26,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 // Incluir configuración de la base de datos
 require_once 'config.php';
 
-// Obtener fecha de referencia del cliente (para evitar problemas con la fecha del servidor)
+// Obtener fecha de referencia del cliente
 $fechaReferencia = isset($_GET['fecha_referencia']) && !empty($_GET['fecha_referencia'])
     ? new DateTime($_GET['fecha_referencia'])
-    : new DateTime(); // Fallback a la fecha del servidor si no se proporciona
+    : new DateTime();
 
-// Consulta a capitanes con JOIN para obtener la embarcación habitual
 $sql = "
     SELECT
         c.id,
@@ -61,13 +60,8 @@ if (!$resultado) {
 
 $capitanes = [];
 while ($fila = $resultado->fetch_assoc()) {
-    // Nombre completo del capitán
     $nombreCompleto = trim($fila['nombres'] . ' ' . $fila['apellido_p'] . ' ' . $fila['apellido_m']);
 
-    // Matrícula generada basada en el ID (formato MAT-BC-XXXX)
-    $matricula = 'MAT-BC-' . str_pad($fila['id'], 4, '0', STR_PAD_LEFT);
-
-    // Estado de la libreta de mar - basado solo en vencimiento_cartilla
     $fechaVencimiento = $fila['vencimiento_cartilla'] ?? null;
     $hoy = clone $fechaReferencia;
     $hoy->setTime(0, 0, 0);
@@ -76,19 +70,15 @@ while ($fila = $resultado->fetch_assoc()) {
         $fechaVenc = new DateTime($fechaVencimiento);
         $fechaVenc->setTime(0, 0, 0);
 
-        // %r incluye el signo '-' si la fecha de vencimiento ya pasó
         $diasRestantes = (int)$hoy->diff($fechaVenc)->format('%r%a');
 
         if ($diasRestantes < 0) {
-            // Ya venció - rojo con tacha
             $libretaEstado = '❌ Vencida';
             $libretaClase = 'libreta-vencida';
         } elseif ($diasRestantes <= 30) {
-            // A menos de un mes (0 a 30 días) - amarillo con advertencia
             $libretaEstado = '⚠️ Por vencer (' . date('M Y', strtotime($fechaVencimiento)) . ')';
             $libretaClase = 'libreta-por-vencer';
         } else {
-            // Vigente con más de un mes - verde con escudo
             $libretaEstado = '🛡️ Vigente (' . date('M Y', strtotime($fechaVencimiento)) . ')';
             $libretaClase = 'libreta-vigente';
         }
@@ -97,7 +87,6 @@ while ($fila = $resultado->fetch_assoc()) {
         $libretaClase = 'libreta-sin-registro';
     }
 
-    // Disponibilidad basada en el estado real de la embarcación asignada
     $estadoEmbarcacionDB = $fila['embarcacion_estado'] ?? null;
 
     if ($estadoEmbarcacionDB === 'activa') {
@@ -110,7 +99,6 @@ while ($fila = $resultado->fetch_assoc()) {
         $disponibilidad = 'Mantenimiento';
         $dispClase = 'estado-mantenimiento';
     } else {
-        // Capitán sin embarcación asignada
         $disponibilidad = 'Sin embarcación';
         $dispClase = 'disponibilidad-sin-embarcacion';
     }
@@ -121,7 +109,6 @@ while ($fila = $resultado->fetch_assoc()) {
         'apellido_p' => $fila['apellido_p'],
         'apellido_m' => $fila['apellido_m'],
         'nombre_completo' => $nombreCompleto,
-        'matricula' => $matricula,
         'libreta_estado' => $libretaEstado,
         'libreta_clase' => $libretaClase,
         'embarcacion' => $fila['embarcacion_nombre'] ?? 'Sin asignar',
