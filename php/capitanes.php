@@ -26,6 +26,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 // Incluir configuración de la base de datos
 require_once 'config.php';
 
+// Obtener fecha de referencia del cliente (para evitar problemas con la fecha del servidor)
+$fechaReferencia = isset($_GET['fecha_referencia']) && !empty($_GET['fecha_referencia'])
+    ? new DateTime($_GET['fecha_referencia'])
+    : new DateTime(); // Fallback a la fecha del servidor si no se proporciona
+
 // Consulta a capitanes con JOIN para obtener la embarcación habitual
 $sql = "
     SELECT
@@ -64,21 +69,24 @@ while ($fila = $resultado->fetch_assoc()) {
 
     // Estado de la libreta de mar - basado solo en vencimiento_cartilla
     $fechaVencimiento = $fila['vencimiento_cartilla'] ?? null;
-    $hoy = new DateTime();
-    $mesDesdeAhora = (new DateTime())->modify('+30 days');
+    $hoy = clone $fechaReferencia;
+    $hoy->setTime(0, 0, 0);
 
     if (!empty($fechaVencimiento)) {
         $fechaVenc = new DateTime($fechaVencimiento);
-        $diasRestantes = $fechaVenc->diff($hoy)->days;
+        $fechaVenc->setTime(0, 0, 0);
 
-        if ($diasRestantes <= 30 && $diasRestantes >= 0) {
-            // A menos de un mes para vencer - amarillo con advertencia
-            $libretaEstado = '⚠️ Por vencer (' . date('M Y', strtotime($fechaVencimiento)) . ')';
-            $libretaClase = 'libreta-por-vencer';
-        } elseif ($diasRestantes < 0) {
+        // %r incluye el signo '-' si la fecha de vencimiento ya pasó
+        $diasRestantes = (int)$hoy->diff($fechaVenc)->format('%r%a');
+
+        if ($diasRestantes < 0) {
             // Ya venció - rojo con tacha
             $libretaEstado = '❌ Vencida';
             $libretaClase = 'libreta-vencida';
+        } elseif ($diasRestantes <= 30) {
+            // A menos de un mes (0 a 30 días) - amarillo con advertencia
+            $libretaEstado = '⚠️ Por vencer (' . date('M Y', strtotime($fechaVencimiento)) . ')';
+            $libretaClase = 'libreta-por-vencer';
         } else {
             // Vigente con más de un mes - verde con escudo
             $libretaEstado = '🛡️ Vigente (' . date('M Y', strtotime($fechaVencimiento)) . ')';

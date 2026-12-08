@@ -1245,11 +1245,35 @@ body {
 
 .cambio-estado {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
     margin-top: auto;
     padding-top: 16px;
     border-top: 1px solid #f1f5f9;
+}
+
+.fila-capitan,
+.fila-estado {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.fila-capitan .select-capitan {
+    flex: 1;
+    min-width: 180px;
+}
+
+.fila-estado .select-estado {
+    flex: 1;
+    min-width: 140px;
+}
+
+.fila-estado .btn-editar-pasajeros {
+    flex-shrink: 0;
+    margin-left: 0;
 }
 
 .cambio-estado-label {
@@ -1271,6 +1295,30 @@ body {
 .select-estado:focus {
     outline: none;
     border-color: #0284c7;
+}
+
+.select-capitan {
+    font-size: 13px;
+    color: #0f172a;
+    background-color: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+    min-width: 150px;
+}
+
+.select-capitan:focus {
+    outline: none;
+    border-color: #0284c7;
+}
+
+/* Opción deshabilitada (cliente/pasajero ya asignado a otra embarcación) */
+.cliente-ocupado,
+option:disabled {
+    opacity: 0.45;
+    color: #94a3b8;
+    background-color: #f1f5f9;
 }
 
 /* ---------- Badges de Libreta de Mar ---------- */

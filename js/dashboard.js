@@ -10,6 +10,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Variable global para almacenar datos de clientes (usada por editar)
     let clientesData = [];
 
+    // Variable global para almacenar datos de capitanes (usada en dropdowns de embarcaciones y tabla de capitanes)
+    let capitanesData = [];
+
     // Función para cambiar de vista
     function cambiarVista(viewId, titulo, subtitulo) {
         // Ocultar todas las vistas
@@ -457,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function() {
     let embarcacionEdicion = null;
 
     // Función para cargar todos los clientes en los dropdowns del modal
-    async function cargarClientesModalPasajeros() {
+    async function cargarClientesModalPasajeros(idEmbarcacionActual = null) {
         try {
             const respuesta = await fetch('php/capturas_clientes.php', {
                 method: 'GET',
@@ -466,6 +469,29 @@ document.addEventListener('DOMContentLoaded', function() {
             const datos = await respuesta.json();
 
             if (datos.exito && datos.clientes) {
+                // Construir conjunto de pasajeros ocupados por OTRAS embarcaciones
+                const pasajerosOcupados = new Set();
+                if (idEmbarcacionActual) {
+                    try {
+                        const respEmb = await fetch('php/embarcaciones.php', {
+                            method: 'GET',
+                            headers: { 'Content-Type': 'application/json' }
+                        });
+                        const datosEmb = await respEmb.json();
+                        if (datosEmb.exito && datosEmb.embarcaciones) {
+                            datosEmb.embarcaciones.forEach(e => {
+                                if (e.id != idEmbarcacionActual) {
+                                    [e.id_pasajero, e.id_pasajero2, e.id_pasajero3].forEach(id => {
+                                        if (id) pasajerosOcupados.add(id);
+                                    });
+                                }
+                            });
+                        }
+                    } catch (err) {
+                        console.warn('No se pudieron cargar ocupaciones de pasajeros:', err);
+                    }
+                }
+
                 const selects = [
                     document.getElementById('modal-pasajero-1'),
                     document.getElementById('modal-pasajero-2'),
@@ -480,6 +506,11 @@ document.addEventListener('DOMContentLoaded', function() {
                         const option = document.createElement('option');
                         option.value = c.id;
                         option.textContent = `${c.nombre_completo}`;
+                        // Si el cliente está asignado a otra embarcación, deshabilitarlo con tono transparente
+                        if (pasajerosOcupados.has(c.id)) {
+                            option.disabled = true;
+                            option.classList.add('cliente-ocupado');
+                        }
                         select.appendChild(option);
                     });
                     // Restaurar el valor si existe
@@ -536,8 +567,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 const p2 = this.getAttribute('data-p2') || null;
                 const p3 = this.getAttribute('data-p3') || null;
 
-                // Cargar clientes en los dropdowns
-                await cargarClientesModalPasajeros();
+                // Cargar clientes en los dropdowns (pasando id para bloquear ocupados)
+                await cargarClientesModalPasajeros(parseInt(id));
 
                 // Abrir modal con los datos de la embarcación
                 abrirModalPasajeros({
@@ -815,6 +846,46 @@ document.addEventListener('DOMContentLoaded', function() {
 // EMBARCACIONES
 // ==========================================
 
+    // Función para cargar capitanes (sin renderizar tabla) para usar en los dropdowns de embarcaciones
+    async function cargarCapitanesData() {
+        try {
+            // Obtener la fecha actual del cliente (YYYY-MM-DD) para evitar problemas con la fecha del servidor
+            const hoy = new Date();
+            const fechaReferencia = hoy.toISOString().split('T')[0];
+
+            const respuesta = await fetch(`php/capitanes.php?fecha_referencia=${fechaReferencia}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const datos = await respuesta.json();
+
+            if (datos.exito) {
+                capitanesData = datos.capitanes;
+            } else {
+                console.warn('No se pudieron cargar los capitanes:', datos.mensaje);
+            }
+        } catch (error) {
+            console.error('Error cargando capitanes para embarcaciones:', error);
+        }
+    }
+
+    // Genera las opciones <option> del dropdown de capitán para una embarcación
+    function generarOpcionesCapitan(idCapitanActual, capitanesOcupados = new Set()) {
+        let html = '';
+        if (capitanesData && capitanesData.length > 0) {
+            capitanesData.forEach(cap => {
+                const estaOcupadoPorOtra = capitanesOcupados.has(cap.id) && cap.id != idCapitanActual;
+                const seleccionado = cap.id == idCapitanActual ? 'selected' : '';
+                const disabled = estaOcupadoPorOtra ? 'disabled' : '';
+                html += `<option value="${cap.id}" ${seleccionado} ${disabled}>Cap. ${escapeHtml(cap.nombre_completo)}</option>`;
+            });
+        }
+        return html;
+    }
+
     // Función para cargar embarcaciones desde la API REST
     async function cargarEmbarcaciones() {
         const contenedor = document.getElementById('contenedor-embarcaciones');
@@ -824,6 +895,9 @@ document.addEventListener('DOMContentLoaded', function() {
         contenedor.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:#64748b; padding:40px;">Cargando embarcaciones...</div>';
 
         try {
+            // Cargar capitanes para llenar los dropdowns de selección de capitán
+            await cargarCapitanesData();
+
             const respuesta = await fetch('php/embarcaciones.php', {
                 method: 'GET',
                 headers: {
@@ -857,6 +931,14 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         embarcaciones.forEach(emb => {
+            // Capitanes ya asignados a OTRAS embarcaciones (para bloquearlos en este dropdown)
+            const capitanesOcupados = new Set();
+            embarcaciones.forEach(otra => {
+                if (otra.id_capitan && otra.id !== emb.id) {
+                    capitanesOcupados.add(otra.id_capitan);
+                }
+            });
+
             const porcentaje = emb.capacidad_maxima > 0
                 ? Math.round((emb.total_pasajeros / emb.capacidad_maxima) * 100)
                 : 0;
@@ -938,16 +1020,25 @@ document.addEventListener('DOMContentLoaded', function() {
                         </div>
                     </div>
                     <div class="cambio-estado">
-                        <span class="cambio-estado-label">Cambiar estado:</span>
-                        <select class="select-estado" data-id="${emb.id}" data-estado-actual="${estadoParaEnviar}">
-                            <option value="activa" ${estadoParaEnviar === 'activa' ? 'selected' : ''}>Activo</option>
-                            <option value="inactiva" ${estadoParaEnviar === 'inactiva' ? 'selected' : ''}>Inactivo</option>
-                            <option value="mantenimiento" ${estadoParaEnviar === 'mantenimiento' ? 'selected' : ''}>Mantenimiento</option>
-                        </select>
-                        <button class="btn-editar-pasajeros" data-id="${emb.id}" data-p1="${emb.id_pasajero || ''}" data-p2="${emb.id_pasajero2 || ''}" data-p3="${emb.id_pasajero3 || ''}">
-                            <span class="btn-icon">👥</span>
-                            Editar Pasajeros
-                        </button>
+                        <div class="fila-capitan">
+                            <span class="cambio-estado-label">Capitán:</span>
+                            <select class="select-capitan" data-id="${emb.id}" data-capitan-actual="${emb.id_capitan || ''}">
+                                <option value="">-- Sin capitán --</option>
+                                ${generarOpcionesCapitan(emb.id_capitan, capitanesOcupados)}
+                            </select>
+                        </div>
+                        <div class="fila-estado">
+                            <span class="cambio-estado-label">Cambiar estado:</span>
+                            <select class="select-estado" data-id="${emb.id}" data-estado-actual="${estadoParaEnviar}">
+                                <option value="activa" ${estadoParaEnviar === 'activa' ? 'selected' : ''}>Activo</option>
+                                <option value="inactiva" ${estadoParaEnviar === 'inactiva' ? 'selected' : ''}>Inactivo</option>
+                                <option value="mantenimiento" ${estadoParaEnviar === 'mantenimiento' ? 'selected' : ''}>Mantenimiento</option>
+                            </select>
+                            <button class="btn-editar-pasajeros" data-id="${emb.id}" data-p1="${emb.id_pasajero || ''}" data-p2="${emb.id_pasajero2 || ''}" data-p3="${emb.id_pasajero3 || ''}">
+                                <span class="btn-icon">👥</span>
+                                Editar Pasajeros
+                            </button>
+                        </div>
                     </div>
                 </div>
             `;
@@ -991,6 +1082,43 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
 
+        // Agregar event listeners a los selects de capitán
+        const selectsCapitan = document.querySelectorAll('.select-capitan');
+        selectsCapitan.forEach(select => {
+            select.addEventListener('change', async function(e) {
+                const id = this.getAttribute('data-id');
+                const idCapitan = this.value === '' ? null : parseInt(this.value);
+
+                try {
+                    const respuesta = await fetch('php/actualizar_capitan_embarcacion.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ id, id_capitan: idCapitan })
+                    });
+
+                    const datos = await respuesta.json();
+
+                    if (datos.exito) {
+                        // Confirmación visual breve
+                        this.style.borderColor = '#22c55e';
+                        setTimeout(() => {
+                            this.style.borderColor = '';
+                        }, 1000);
+                    } else {
+                        alert('Error: ' + datos.mensaje);
+                        // Recargar para revertir el select al valor real
+                        cargarEmbarcaciones();
+                    }
+                } catch (error) {
+                    alert('Error de conexión con el servidor.');
+                    console.error(error);
+                    cargarEmbarcaciones();
+                }
+            });
+        });
+
         // Agregar event listeners a los botones "Editar Pasajeros"
         agregarListenersEditarPasajeros();
     }
@@ -1007,8 +1135,12 @@ document.addEventListener('DOMContentLoaded', function() {
         // Mostrar estado de carga
         tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b;">Cargando capitanes...</td></tr>';
 
+        // Obtener la fecha actual del cliente (YYYY-MM-DD) para evitar problemas con la fecha del servidor
+        const hoy = new Date();
+        const fechaReferencia = hoy.toISOString().split('T')[0];
+
         try {
-            const respuesta = await fetch('php/capitanes.php', {
+            const respuesta = await fetch(`php/capitanes.php?fecha_referencia=${fechaReferencia}`, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json'
