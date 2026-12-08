@@ -1,125 +1,96 @@
 <?php
-// Endpoint API REST para crear nuevos clientes (pasajeros)
-// Recibe nombres, apellido_p, apellido_m, telefono (requerido), id_grupo (requerido)
-
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 header("Content-Type: application/json; charset=UTF-8");
 
-// Manejar preflight OPTIONS
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit();
 }
 
-// Solo permitir método POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode([
-        'exito' => false,
-        'mensaje' => 'Método no permitido. Usa POST.'
-    ]);
+    echo json_encode(['exito' => false, 'mensaje' => 'Método no permitido. Usa POST.']);
     exit();
 }
 
-// Incluir configuración de la base de datos
 require_once 'config.php';
 require_once 'auth.php';
 exigirAdmin();
 
-// Leer los datos JSON enviados desde JavaScript
 $datos = json_decode(file_get_contents("php://input"), true);
 
 $nombres = isset($datos['nombres']) ? trim($datos['nombres']) : '';
 $apellido_p = isset($datos['apellido_p']) ? trim($datos['apellido_p']) : '';
 $apellido_m = isset($datos['apellido_m']) ? trim($datos['apellido_m']) : '';
 $telefono = isset($datos['telefono']) ? trim($datos['telefono']) : '';
-$id_grupo = isset($datos['id_grupo']) && !empty($datos['id_grupo']) ? (int)$datos['id_grupo'] : null;
-$id_especie_favorita = isset($datos['id_especie_favorita']) && !empty($datos['id_especie_favorita']) ? (int)$datos['id_especie_favorita'] : null;
+$id_grupo = !empty($datos['id_grupo']) ? (int)$datos['id_grupo'] : null;
+$id_especie_favorita = !empty($datos['id_especie_favorita']) ? (int)$datos['id_especie_favorita'] : null;
+$estado = isset($datos['estado']) ? (int)$datos['estado'] : 1;
 
-// Validar campos requeridos
-if (empty($nombres)) {
+if (empty($nombres) || empty($apellido_p) || empty($telefono) || $id_grupo === null) {
     http_response_code(400);
-    echo json_encode([
-        'exito' => false,
-        'mensaje' => 'El campo Nombres es requerido.'
-    ]);
+    echo json_encode(['exito' => false, 'mensaje' => 'Nombres, Apellido Paterno, Teléfono y Grupo son requeridos.']);
     $conexion->close();
     exit();
 }
 
-if (empty($apellido_p)) {
-    http_response_code(400);
-    echo json_encode([
-        'exito' => false,
-        'mensaje' => 'El campo Apellido Paterno es requerido.'
-    ]);
-    $conexion->close();
-    exit();
-}
+try {
+    $conexion->begin_transaction();
 
-if (empty($telefono)) {
-    http_response_code(400);
-    echo json_encode([
-        'exito' => false,
-        'mensaje' => 'El campo Teléfono es requerido.'
-    ]);
-    $conexion->close();
-    exit();
-}
+    // Bloquear fila del grupo para validar cupo máximo sin carreras
+    $stmtGrupo = $conexion->prepare("SELECT id, cantidad FROM grupo WHERE id = ? FOR UPDATE");
+    $stmtGrupo->bind_param("i", $id_grupo);
+    $stmtGrupo->execute();
+    $resGrupo = $stmtGrupo->get_result();
+    if ($resGrupo->num_rows === 0) {
+        $stmtGrupo->close();
+        throw new Exception("El Grupo #{$id_grupo} no existe.", 400);
+    }
+    $cupoGrupo = (int)$resGrupo->fetch_assoc()['cantidad'];
+    $stmtGrupo->close();
 
-if ($id_grupo === null) {
-    http_response_code(400);
-    echo json_encode([
-        'exito' => false,
-        'mensaje' => 'El campo Grupo es requerido.'
-    ]);
-    $conexion->close();
-    exit();
-}
+    $stmtCount = $conexion->prepare("SELECT COUNT(*) AS inscritos FROM pasajero WHERE id_grupo = ? AND estado = 1");
+    $stmtCount->bind_param("i", $id_grupo);
+    $stmtCount->execute();
+    $inscritos = (int)$stmtCount->get_result()->fetch_assoc()['inscritos'];
+    $stmtCount->close();
 
-// Verificar que el teléfono no exista ya (UNIQUE constraint)
-$stmtTel = $conexion->prepare("SELECT id FROM pasajero WHERE telefono = ?");
-$stmtTel->bind_param("s", $telefono);
-$stmtTel->execute();
-$resultTel = $stmtTel->get_result();
+    if ($estado === 1 && $inscritos >= $cupoGrupo) {
+        throw new Exception("El Grupo #{$id_grupo} ya alcanzó su cupo máximo ({$cupoGrupo} personas).", 409);
+    }
 
-if ($resultTel->num_rows > 0) {
-    http_response_code(409);
-    echo json_encode([
-        'exito' => false,
-        'mensaje' => 'Ya existe un cliente con este número de teléfono.'
-    ]);
+    $stmtTel = $conexion->prepare("SELECT id FROM pasajero WHERE telefono = ?");
+    $stmtTel->bind_param("s", $telefono);
+    $stmtTel->execute();
+    if ($stmtTel->get_result()->num_rows > 0) {
+        $stmtTel->close();
+        throw new Exception('Ya existe un cliente con este número de teléfono.', 409);
+    }
     $stmtTel->close();
-    $conexion->close();
-    exit();
-}
-$stmtTel->close();
 
-// Insertar el nuevo cliente (incluye estado: 1=activo por defecto, 0=inactivo)
-$estado = isset($datos['estado']) && !empty($datos['estado']) ? (int)$datos['estado'] : 1;
+    $stmt = $conexion->prepare("INSERT INTO pasajero (nombres, apellido_p, apellido_m, telefono, id_grupo, estado, id_especie_favorita) VALUES (?, ?, ?, ?, ?, ?, ?)");
+    $stmt->bind_param("ssssiii", $nombres, $apellido_p, $apellido_m, $telefono, $id_grupo, $estado, $id_especie_favorita);
 
-// Insertar el nuevo cliente (incluye estado, sin id_paquete porque no existe en la tabla pasajero)
-$stmt = $conexion->prepare("INSERT INTO pasajero (nombres, apellido_p, apellido_m, telefono, id_grupo, estado, id_especie_favorita) VALUES (?, ?, ?, ?, ?, ?, ?)");
-$stmt->bind_param("ssssiii", $nombres, $apellido_p, $apellido_m, $telefono, $id_grupo, $estado, $id_especie_favorita);
-
-if ($stmt->execute()) {
+    if (!$stmt->execute()) {
+        throw new Exception('Error al registrar el cliente: ' . $stmt->error, 500);
+    }
     $nuevoId = $stmt->insert_id;
+    $stmt->close();
+
+    $conexion->commit();
     echo json_encode([
         'exito' => true,
         'mensaje' => 'Cliente registrado correctamente.',
         'id' => $nuevoId
     ]);
-} else {
-    http_response_code(500);
-    echo json_encode([
-        'exito' => false,
-        'mensaje' => 'Error al registrar el cliente: ' . $stmt->error
-    ]);
+} catch (Exception $e) {
+    $conexion->rollback();
+    $code = $e->getCode();
+    http_response_code(($code >= 400 && $code < 600) ? $code : 500);
+    echo json_encode(['exito' => false, 'mensaje' => $e->getMessage()]);
 }
 
-$stmt->close();
 $conexion->close();
-
 ?>

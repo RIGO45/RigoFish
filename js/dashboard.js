@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // CLIENTES
     // ==========================================
 
-    async function cargarClientes() {
+    async function cargarClientes(terminoBusqueda = '') {
         const tbody = document.getElementById('tbody-clientes');
         const mensaje = document.getElementById('mensaje-clientes');
 
@@ -126,7 +126,8 @@ document.addEventListener('DOMContentLoaded', function() {
         mensaje.style.display = 'none';
 
         try {
-            const respuesta = await fetch('php/clientes.php', {
+            const query = terminoBusqueda ? `?buscar=${encodeURIComponent(terminoBusqueda)}` : '';
+            const respuesta = await fetch(`php/clientes.php${query}`, {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' }
             });
@@ -234,16 +235,16 @@ document.addEventListener('DOMContentLoaded', function() {
         agregarListenersEliminar();
     }
 
-    // Buscador de clientes
+    // Buscador de clientes conectado al filtro del backend (con debounce)
     const inputBuscar = document.getElementById('buscar-clientes');
+    let timerBusquedaClientes = null;
     if (inputBuscar) {
         inputBuscar.addEventListener('input', function() {
-            const termino = this.value.toLowerCase();
-            const filas = document.querySelectorAll('#tbody-clientes tr');
-            filas.forEach(fila => {
-                const texto = fila.textContent.toLowerCase();
-                fila.style.display = texto.includes(termino) ? '' : 'none';
-            });
+            clearTimeout(timerBusquedaClientes);
+            const termino = this.value.trim();
+            timerBusquedaClientes = setTimeout(() => {
+                cargarClientes(termino);
+            }, 300);
         });
     }
 
@@ -341,14 +342,12 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 }
 
-                if (!confirm(`¿Estás seguro de que deseas eliminar al cliente "${nombreCliente}"?
-
-Esta acción no se puede deshacer.`)) {
+                if (!confirm(`¿Estás seguro de que deseas dar de baja al cliente "${nombreCliente}"?\n\nSi tiene capturas registradas, se desactivará (baja lógica) para conservar su historial.`)) {
                     return;
                 }
 
                 btn.disabled = true;
-                btn.textContent = 'Eliminando...';
+                btn.textContent = 'Procesando...';
 
                 try {
                     const respuesta = await fetch('php/eliminar_cliente.php', {
@@ -357,21 +356,13 @@ Esta acción no se puede deshacer.`)) {
                         body: JSON.stringify({ id: parseInt(clienteId) })
                     });
 
-                    if (!respuesta.ok) {
-                        const textoError = await respuesta.text();
-                        alert(`Error del servidor (${respuesta.status}): ${textoError}`);
-                        btn.disabled = false;
-                        btn.textContent = 'Eliminar';
-                        return;
-                    }
-
                     const datos = await respuesta.json();
 
                     if (datos.exito) {
-                        alert('Cliente eliminado correctamente.');
-                        cargarClientes();
+                        alert(datos.mensaje || 'Operación completada correctamente.');
+                        cargarClientes(inputBuscar ? inputBuscar.value.trim() : '');
                     } else {
-                        alert(datos.mensaje || 'Error al eliminar el cliente.');
+                        alert(datos.mensaje || 'Error al procesar la baja del cliente.');
                         btn.disabled = false;
                         btn.textContent = 'Eliminar';
                     }
