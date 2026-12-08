@@ -1544,10 +1544,11 @@ option:disabled {
     margin: 0 32px 24px;
     max-width: calc(100vw - 320px);
     overflow: hidden;
+    min-height: 380px;
 }
 
 .capture-form {
-    padding: 24px 32px;
+    padding: 32px 40px;
 }
 
 .capture-form-title {
@@ -1612,7 +1613,7 @@ option:disabled {
 .capture-calculo {
     background-color: #f8fafc;
     border-radius: 8px;
-    padding: 16px;
+    padding: 20px;
     margin-bottom: 20px;
     border: 1px solid #f1f5f9;
 }
@@ -1673,10 +1674,19 @@ option:disabled {
 }
 
 .form-actions {
-    display: flex;
+    display: flex !important;
     gap: 12px;
     align-items: center;
     flex-wrap: wrap;
+    margin-top: 16px;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.form-actions .btn {
+    visibility: visible !important;
+    opacity: 1 !important;
+    display: inline-flex !important;
 }
 
 .btn-sm {
