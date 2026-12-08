@@ -1,8 +1,7 @@
 <?php
 // Endpoint API REST para crear nuevos usuarios (registro)
-// Recibe usuario y contraseña por POST (JSON) y los inserta en la base de datos
+// Recibe usuario, contraseña, rol e id_capitan por POST (JSON) y los inserta en la base de datos
 
-// Permitir peticiones desde cualquier origen (útil para desarrollo local)
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
@@ -32,6 +31,8 @@ $datos = json_decode(file_get_contents("php://input"), true);
 
 $usuario = isset($datos['usuario']) ? trim($datos['usuario']) : '';
 $password = isset($datos['password']) ? trim($datos['password']) : '';
+$rol = isset($datos['rol']) ? trim($datos['rol']) : 'consultor';
+$idCapitan = ($rol === 'capitan' && !empty($datos['id_capitan'])) ? (int)$datos['id_capitan'] : null;
 
 // Validar que no estén vacíos
 if (empty($usuario) || empty($password)) {
@@ -44,7 +45,7 @@ if (empty($usuario) || empty($password)) {
     exit();
 }
 
-// Validar longitud mínima del usuario y contraseña (opcional, simple)
+// Validar longitud mínima del usuario y contraseña
 if (strlen($usuario) < 3) {
     http_response_code(400);
     echo json_encode([
@@ -60,6 +61,23 @@ if (strlen($password) < 4) {
     echo json_encode([
         'exito' => false,
         'mensaje' => 'La contraseña debe tener al menos 4 caracteres.'
+    ]);
+    $conexion->close();
+    exit();
+}
+
+// Validar rol permitido
+$rolesPermitidos = ['admin', 'consultor', 'capitan'];
+if (!in_array($rol, $rolesPermitidos)) {
+    $rol = 'consultor';
+}
+
+// Si el rol es capitán, exigir un capitán asignado
+if ($rol === 'capitan' && $idCapitan === null) {
+    http_response_code(400);
+    echo json_encode([
+        'exito' => false,
+        'mensaje' => 'Debes seleccionar un capitán válido.'
     ]);
     $conexion->close();
     exit();
@@ -81,25 +99,25 @@ if ($resultado->num_rows > 0) {
     $conexion->close();
     exit();
 }
+$stmt->close();
 
-// Insertar el nuevo usuario
-// NOTA: En este ejemplo simple guardamos la contraseña en texto plano.
-// En producción usa password_hash($password, PASSWORD_DEFAULT)
-$stmt = $conexion->prepare("INSERT INTO usuarios (usuario, password) VALUES (?, ?)");
-$stmt->bind_param("ss", $usuario, $password);
+// Insertar el nuevo usuario con su rol e id_capitan
+$stmt = $conexion->prepare("INSERT INTO usuarios (usuario, password, rol, id_capitan) VALUES (?, ?, ?, ?)");
+$stmt->bind_param("sssi", $usuario, $password, $rol, $idCapitan);
 
 if ($stmt->execute()) {
+    http_response_code(201); // Created
     echo json_encode([
         'exito' => true,
         'mensaje' => 'Cuenta creada correctamente. Ya puedes iniciar sesión.',
-        'usuario' => $usuario
+        'usuario' => $usuario,
+        'rol' => $rol
     ]);
-    http_response_code(201); // Created
 } else {
     http_response_code(500);
     echo json_encode([
         'exito' => false,
-        'mensaje' => 'Error al crear la cuenta. Intenta de nuevo.'
+        'mensaje' => 'Error al crear la cuenta: ' . $stmt->error
     ]);
 }
 

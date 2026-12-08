@@ -1,19 +1,49 @@
-// Lógica del registro de nuevos usuarios
-// Se comunica con la API REST en php/registro.php
+const selectRol = document.getElementById('rol');
+const grupoCapitan = document.getElementById('grupo-capitan');
+const selectCapitan = document.getElementById('id_capitan');
+
+// Mostrar u ocultar el selector de capitán según el rol elegido
+selectRol.addEventListener('change', async function() {
+    if (this.value === 'capitan') {
+        grupoCapitan.style.display = 'block';
+        selectCapitan.required = true;
+
+        if (selectCapitan.options.length <= 1) {
+            try {
+                const resp = await fetch('php/capitanes.php');
+                const data = await resp.json();
+                if (data.exito && data.capitanes) {
+                    data.capitanes.forEach(cap => {
+                        const opt = document.createElement('option');
+                        opt.value = cap.id;
+                        opt.textContent = `Cap. ${cap.nombre_completo}`;
+                        selectCapitan.appendChild(opt);
+                    });
+                }
+            } catch (err) {
+                console.error('Error cargando capitanes:', err);
+            }
+        }
+    } else {
+        grupoCapitan.style.display = 'none';
+        selectCapitan.required = false;
+        selectCapitan.value = '';
+    }
+});
 
 document.getElementById('formRegistro').addEventListener('submit', async function(e) {
-    e.preventDefault(); // Evita que la página se recargue
+    e.preventDefault();
 
     const usuario = document.getElementById('usuario').value;
     const password = document.getElementById('password').value;
     const confirmarPassword = document.getElementById('confirmar_password').value;
+    const rol = selectRol.value;
+    const id_capitan = rol === 'capitan' ? selectCapitan.value : null;
     const mensaje = document.getElementById('mensaje');
 
-    // Ocultar mensaje previo y limpiar estilos
     mensaje.style.display = 'none';
     mensaje.className = 'mensaje';
 
-    // Validar que las contraseñas coincidan
     if (password !== confirmarPassword) {
         mensaje.classList.add('error');
         mensaje.textContent = 'Las contraseñas no coinciden.';
@@ -21,33 +51,33 @@ document.getElementById('formRegistro').addEventListener('submit', async functio
         return;
     }
 
+    if (rol === 'capitan' && !id_capitan) {
+        mensaje.classList.add('error');
+        mensaje.textContent = 'Por favor selecciona a qué capitán pertenece esta cuenta.';
+        mensaje.style.display = 'block';
+        return;
+    }
+
     try {
-        // Llamada a la API REST (PHP) para crear el usuario
         const respuesta = await fetch('php/registro.php', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ usuario, password })
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ usuario, password, rol, id_capitan })
         });
 
         const datos = await respuesta.json();
 
         if (datos.exito) {
-            // Registro exitoso
             mensaje.classList.add('exito');
             mensaje.textContent = datos.mensaje;
             mensaje.style.display = 'block';
-
-            // Limpiar el formulario
             document.getElementById('formRegistro').reset();
+            grupoCapitan.style.display = 'none';
 
-            // Redirigir al login después de 2 segundos
             setTimeout(() => {
                 window.location.href = 'index.html';
             }, 2000);
         } else {
-            // Error en el registro
             mensaje.classList.add('error');
             mensaje.textContent = datos.mensaje;
             mensaje.style.display = 'block';

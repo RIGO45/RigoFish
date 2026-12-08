@@ -2,6 +2,13 @@
 // Maneja la navegación entre vistas y la carga de datos desde la API REST
 
 document.addEventListener('DOMContentLoaded', function() {
+    // Verificar sesión y rol
+    const rolUsuario = sessionStorage.getItem('usuarioRol');
+    if (!rolUsuario) {
+        window.location.replace('index.html');
+        return;
+    }
+
     const navItems = document.querySelectorAll('.nav-item');
     const views = document.querySelectorAll('.view');
     const pageTitle = document.getElementById('page-title');
@@ -2641,11 +2648,34 @@ document.addEventListener('DOMContentLoaded', function() {
         return div.innerHTML;
     }
 
+     function aplicarPermisosPorRol(rol) {
+        // 1. Si NO es admin (consultor o capitan), ocultar formularios y botones de edición/eliminación
+        if (rol !== 'admin') {
+            document.body.classList.add('solo-lectura');
+        }
+
+        // 2. Si es capitan, ocultar pestañas que no le corresponden y abrir directo Embarcaciones
+        if (rol === 'capitan') {
+            document.body.classList.add('rol-capitan');
+            ['dashboard', 'capitanes', 'grupos', 'capturas'].forEach(vista => {
+                const nav = document.querySelector(`.nav-item[data-view="${vista}"]`);
+                if (nav) nav.style.display = 'none';
+            });
+
+            // Cambiar a la vista de su embarcación por defecto
+            cambiarVista('view-embarcaciones', 'Mi Embarcación', 'Información de tu navío y pasajeros asignados');
+            cargarEmbarcaciones();
+            cargarClimaMarino();
+        }
+    }
+    aplicarPermisosPorRol(rolUsuario);
+
     const btnCerrarSesion = document.getElementById('btn-cerrar-sesion');
     if (btnCerrarSesion) {
-        btnCerrarSesion.addEventListener('click', function(e) {
+        btnCerrarSesion.addEventListener('click', async function(e) {
             e.preventDefault();
             if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
+                await fetch('php/logout.php');
                 sessionStorage.clear();
                 localStorage.clear();
                 window.location.replace('index.html');

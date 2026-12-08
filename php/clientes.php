@@ -25,6 +25,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 
 // Incluir configuración de la base de datos
 require_once 'config.php';
+require_once 'auth.php';
+$usuarioActual = obtenerUsuarioActual();
+
+$filtroCapitan = "";
+if ($usuarioActual['rol'] === 'capitan') {
+    $idCap = (int)$usuarioActual['id_capitan'];
+    $filtroCapitan = " WHERE e.id_capitan = $idCap ";
+}
 
 // Consulta con JOINs para obtener información relacionada
 // Usamos subconsulta para obtener el peso acumulado sin duplicar filas por cada captura
@@ -54,6 +62,7 @@ $sql = "
         FROM resultado_pesca
         GROUP BY id_pasajero
     ) rp_acumulado ON rp_acumulado.id_pasajero = p.id
+    $filtroCapitan
     ORDER BY g.fecha_llegada DESC, p.id ASC
 ";
 
@@ -118,6 +127,12 @@ while ($fila = $resultado->fetch_assoc()) {
         'captura_peso' => (float)$fila['captura_peso'],
         'captura_porcentaje' => $fila['captura_porcentaje']
     ];
+
+    if ($usuarioActual['rol'] === 'capitan') {
+    $fila['telefono'] = 'Confidencial';
+    $fila['grupo_info'] = 'Privado';
+    $fila['grupo_fechas'] = '-';
+    }
 }
 
 echo json_encode([

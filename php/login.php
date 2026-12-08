@@ -2,7 +2,6 @@
 // Endpoint API REST para el login
 // Recibe usuario y contraseña por POST (JSON) y valida contra la base de datos
 
-// Permitir peticiones desde cualquier origen (útil para desarrollo local)
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
@@ -26,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 // Incluir configuración de la base de datos
 require_once 'config.php';
+session_start();
 
 // Leer los datos JSON enviados desde JavaScript
 $datos = json_decode(file_get_contents("php://input"), true);
@@ -45,7 +45,7 @@ if (empty($usuario) || empty($password)) {
 }
 
 // Consulta preparada para evitar inyección SQL
-$stmt = $conexion->prepare("SELECT id, usuario, password FROM usuarios WHERE usuario = ?");
+$stmt = $conexion->prepare("SELECT id, usuario, password, rol, id_capitan FROM usuarios WHERE usuario = ?");
 $stmt->bind_param("s", $usuario);
 $stmt->execute();
 $resultado = $stmt->get_result();
@@ -53,14 +53,22 @@ $resultado = $stmt->get_result();
 if ($resultado->num_rows === 1) {
     $fila = $resultado->fetch_assoc();
 
-    // Verificar contraseña (en este ejemplo simple comparamos texto plano;
-    // en producción usa password_hash y password_verify)
+    // Verificar contraseña
     if ($password === $fila['password']) {
+        // Guardar sesión en el servidor
+        $_SESSION['usuario_id'] = $fila['id'];
+        $_SESSION['usuario'] = $fila['usuario'];
+        $_SESSION['rol'] = $fila['rol'];
+        $_SESSION['id_capitan'] = $fila['id_capitan'];
+
+        // Devolver rol e id_capitan al frontend
         echo json_encode([
             'exito' => true,
             'mensaje' => 'Inicio de sesión exitoso.',
             'usuario' => $fila['usuario'],
-            'id' => $fila['id']
+            'id' => $fila['id'],
+            'rol' => $fila['rol'],
+            'id_capitan' => $fila['id_capitan']
         ]);
     } else {
         http_response_code(401);

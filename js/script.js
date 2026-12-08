@@ -25,6 +25,11 @@ document.getElementById('formLogin').addEventListener('submit', async function(e
         const datos = await respuesta.json();
 
         if (datos.exito) {
+            // Guardar datos del usuario en sessionStorage antes de entrar al dashboard
+            sessionStorage.setItem('usuarioRol', datos.rol || 'consultor');
+            sessionStorage.setItem('usuarioNombre', datos.usuario || '');
+            sessionStorage.setItem('usuarioIdCapitan', datos.id_capitan || '');
+
             // Login correcto
             mensaje.classList.add('exito');
             mensaje.textContent = datos.mensaje + ' Abriendo dashboard...';

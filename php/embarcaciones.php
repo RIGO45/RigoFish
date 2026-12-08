@@ -25,6 +25,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 
 // Incluir configuración de la base de datos
 require_once 'config.php';
+require_once 'auth.php';
+$usuarioActual = obtenerUsuarioActual();
+
+$filtroCapitan = "";
+if ($usuarioActual['rol'] === 'capitan') {
+    $idCap = (int)$usuarioActual['id_capitan'];
+    $filtroCapitan = " WHERE e.id_capitan = $idCap ";
+}
 
 // Consulta a embarcaciones con JOINs para obtener nombres de pasajeros y peso acumulado
 $sql = "
@@ -56,6 +64,7 @@ $sql = "
     LEFT JOIN pasajero p3 ON p3.id = e.id_pasajero3
     LEFT JOIN capitan c ON c.id = e.id_capitan
     LEFT JOIN resultado_pesca rp ON rp.id_embarcacion = e.id
+    $filtroCapitan
     GROUP BY e.id, e.nombre, e.matricula, e.estado, e.id_capitan, 
              p1.nombres, p1.apellido_p, p1.apellido_m,
              p2.nombres, p2.apellido_p, p2.apellido_m,

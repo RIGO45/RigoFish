@@ -1946,3 +1946,26 @@ option:disabled {
         padding: 0 16px;
     }
 }
+
+/* Ocultar controles de creación, edición y eliminación para Consultor y Capitán */
+body.solo-lectura .capture-form-container,
+body.solo-lectura .hero-actions,
+body.solo-lectura #btn-agregar-cliente,
+body.solo-lectura .btn-registrar-captura,
+body.solo-lectura .btn-editar,
+body.solo-lectura .btn-eliminar,
+body.solo-lectura .btn-editar-pasajeros,
+body.solo-lectura .btn-editar-capitan,
+body.solo-lectura .btn-editar-grupo,
+body.solo-lectura .btn-eliminar-grupo,
+body.solo-lectura .btn-editar-captura,
+body.solo-lectura .btn-eliminar-captura,
+body.solo-lectura .cambio-estado {
+    display: none !important;
+}
+
+/* Ocultar la columna ACCIONES de las tablas en modo solo lectura */
+body.solo-lectura .data-table th:last-child,
+body.solo-lectura .data-table td:last-child {
+    display: none !important;
+}

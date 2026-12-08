@@ -25,6 +25,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 // Incluir configuración de la base de datos
 require_once 'config.php';
+require_once 'auth.php';
+exigirAdmin();
 
 // Leer los datos JSON enviados desde JavaScript
 $input = file_get_contents("php://input");
