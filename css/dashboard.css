@@ -1,9 +1,6 @@
-/* =========================================
-   Dashboard Operativo - Hotel Mar de Cortés
-   Estilos basados en la captura de referencia
-   ========================================= */
-
-/* Variables CSS dinámicas para soporte Multi-inquilino */
+/* =========================================================
+   Tema NauticaPMS adaptado a las clases dinámicas de dashboard.js
+   ========================================================= */
 :root {
     --brand-sidebar: #0b2545;
     --brand-sidebar-dark: #071930;
@@ -16,232 +13,57 @@
     --brand-ring: rgba(2, 132, 199, 0.25);
 }
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
 body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Inter', sans-serif;
     background-color: #f1f5f9;
     color: #0f172a;
-    display: flex;
-    height: 100vh;
-    overflow: hidden;
 }
 
-/* ---------- Sidebar ---------- */
-.sidebar {
-    width: 260px;
-    background: var(--brand-sidebar);
-    color: #e2e8f0;
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-    border-right: 1px solid rgba(255,255,255,0.05);
+/* Clases utilitarias del tema */
+.bg-brand-sidebar { background-color: var(--brand-sidebar); }
+.bg-brand-sidebar-dark { background-color: var(--brand-sidebar-dark); }
+.hover-brand-sidebar:hover { background-color: var(--brand-sidebar-hover); }
+.bg-brand-primary { background-color: var(--brand-primary); }
+.bg-brand-primary:hover { background-color: var(--brand-primary-hover); }
+.text-brand-primary { color: var(--brand-primary); }
+.border-brand-accent { border-color: var(--brand-accent); }
+.bg-brand-accent { background-color: var(--brand-accent); }
+.bg-brand-accent-soft { background-color: var(--brand-accent-soft); }
+.text-brand-accent-text { color: var(--brand-accent-text); }
+
+.focus-brand:focus {
+    outline: none;
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 3px var(--brand-ring);
 }
 
-.sidebar-brand {
-    padding: 20px 24px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-}
-
-.brand-icon {
-    font-size: 28px;
-    color: var(--brand-primary);
-}
-
-.brand-info .brand-name {
-    font-weight: 700;
-    font-size: 17px;
-    color: #ffffff;
-}
-
-.brand-info .brand-location {
-    font-size: 12px;
-    color: #94a3b8;
-}
-
-.sidebar-nav {
-    padding: 24px 0;
-    flex: 1;
-    overflow-y: auto;
-}
-
-.sidebar-footer {
-    padding: 16px 24px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    margin-top: auto;
-}
-
-.btn-logout {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 14px;
-    background-color: rgba(239, 68, 68, 0.12);
-    color: #fca5a5;
-    border: 1px solid rgba(239, 68, 68, 0.25);
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-    text-align: left;
-}
-
-.btn-logout:hover {
-    background-color: #ef4444;
-    color: #ffffff;
-    border-color: #dc2626;
-}
-
-.nav-section-title {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: #64748b;
-    padding: 0 24px 12px;
-}
-
-.nav-item {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 24px;
-    color: #cbd5e1;
-    text-decoration: none;
-    font-size: 14px;
-    cursor: pointer;
-    transition: all 0.2s;
-    border-left: 3px solid transparent;
-}
-
-.nav-item:hover {
-    background-color: var(--brand-sidebar-hover);
-    color: #ffffff;
-}
-
+/* Navegación del Sidebar */
 .nav-item.active {
     background-color: var(--brand-sidebar-hover);
     border-left: 4px solid var(--brand-accent);
     color: #ffffff;
 }
 
-.nav-icon {
-    font-size: 18px;
-    width: 24px;
-    text-align: center;
+/* Control del Sidebar Móvil */
+.sidebar.open {
+    transform: translateX(0) !important;
 }
 
-.nav-label {
-    flex: 1;
+.sidebar-overlay.active {
+    display: block !important;
 }
 
-.nav-badge {
-    font-size: 11px;
-    background-color: rgba(255,255,255,0.1);
-    color: #94a3b8;
-    padding: 2px 8px;
-    border-radius: 12px;
-    font-weight: 600;
-    backdrop-filter: blur(4px);
-}
-
-/* ---------- Contenido principal ---------- */
-.main-content {
-    flex: 1;
-    background-color: #f1f5f9;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-}
-
-.main-header {
-    background-color: #ffffff;
-    padding: 20px 32px;
-    border-bottom: 1px solid #e2e8f0;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    flex-shrink: 0;
-}
-
-.page-title {
-    font-size: 24px;
-    font-weight: 700;
-    color: #0f172a;
-    margin: 0;
-}
-
-.page-subtitle {
-    font-size: 14px;
-    color: #64748b;
-    margin: 0;
-}
-
-.header-actions {
-    display: flex;
-    gap: 16px;
-    align-items: center;
-    flex-wrap: wrap;
-}
-
-.weather-info {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background-color: var(--brand-accent-soft);
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-size: 13px;
-    color: var(--brand-accent-text);
-    border: 1px solid var(--brand-accent);
-}
-
-.weather-icon {
-    font-size: 16px;
-}
-
-.hotel-selector {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background-color: var(--brand-accent-soft);
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-size: 13px;
-    color: var(--brand-accent-text);
-    border: 1px solid var(--brand-accent);
-    cursor: pointer;
-}
-
-.hotel-icon {
-    font-size: 16px;
-}
-
-.dropdown-arrow {
-    font-size: 10px;
-    color: var(--brand-accent-text);
-    margin-left: 4px;
-}
-
-/* ---------- Vistas alternantes ---------- */
+/* Control de Vistas */
 .view {
     display: none;
-    animation: fadeIn 0.22s ease-out;
 }
 
 .view.active {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    height: auto;
+    display: block;
+}
+
+.tab-fade {
+    animation: fadeIn 0.22s ease-out;
 }
 
 @keyframes fadeIn {
@@ -249,1916 +71,471 @@ body {
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* ---------- Encabezado de vista (Clientes) ---------- */
-.view-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 24px;
-    padding: 0 32px;
-    flex-wrap: wrap;
-    gap: 16px;
-    flex-shrink: 0;
+/* Modales */
+.modal-overlay.active {
+    display: flex !important;
 }
 
-.view-title {
-    font-size: 18px;
-    font-weight: 700;
-    color: #0f172a;
-    margin: 0;
-}
-
-.view-subtitle {
-    font-size: 13px;
-    color: #64748b;
-    margin: 4px 0 0;
-    max-width: 600px;
-}
-
-/* ---------- Barra de búsqueda y acciones ---------- */
-.search-actions {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0 32px;
-    margin-bottom: 24px;
-    flex-wrap: wrap;
-    gap: 16px;
-    flex-shrink: 0;
-}
-
-/* ---------- Clima en el header ---------- */
-.clima-header {
-    display: flex;
-    gap: 20px;
-    align-items: center;
-    padding: 8px 16px;
-    background: #f8fafc;
-    border-radius: 8px;
-    border: 1px solid #e2e8f0;
-}
-
-.clima-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.clima-icono {
-    font-size: 16px;
-}
-
-.clima-valor {
-    font-size: 14px;
-    font-weight: 700;
-    color: #0f172a;
-}
-
-.clima-texto {
-    font-size: 11px;
-    color: #64748b;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-/* ---------- Estado del mar en el header ---------- */
-.clima-estado {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-left: 20px;
-    padding: 6px 12px;
-    background: #f1f5f9;
-    border-radius: 6px;
-    border-left: 4px solid #64748b;
-    font-size: 13px;
-    font-weight: 700;
-    color: #0f172a;
-    white-space: nowrap;
-}
-
-.clima-estado-emoji {
-    font-size: 18px;
-}
-
-.clima-estado-texto {
-    font-weight: 700;
-    color: #0f172a;
-}
-
-.search-box {
-    position: relative;
-    flex: 1;
-    min-width: 280px;
-}
-
-.search-box input {
-    width: 100%;
-    padding: 12px 16px 12px 44px;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    font-size: 14px;
-    color: #0f172a;
+/* ---------- Tarjetas KPI dinámicas (#stats-grid) ---------- */
+.stat-card {
     background-color: #ffffff;
-    transition: all 0.2s;
+    border-radius: 1rem;
+    padding: 1.25rem;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+    transition: box-shadow 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 
-.search-box input:focus {
-    outline: none;
-    border-color: var(--brand-primary);
-    box-shadow: 0 0 0 3px var(--brand-ring);
+.stat-card:hover {
+    box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
 }
 
-.search-box::before {
-    content: '🔍';
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 16px;
+.stat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+
+.stat-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+}
+
+.stat-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    background-color: var(--brand-accent-soft);
+    color: var(--brand-accent-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+}
+
+.stat-value {
+    font-size: 1.875rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.15;
+}
+
+.stat-unit {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #64748b;
+}
+
+.stat-footer {
+    font-size: 0.75rem;
     color: #94a3b8;
-    pointer-events: none;
+    margin-top: 0.5rem;
 }
 
-.btn-agregar {
-    background-color: var(--brand-primary);
-    color: #ffffff;
-    border: none;
-    border-radius: 8px;
-    padding: 12px 20px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: all 0.2s;
-    white-space: nowrap;
-}
-
-.btn-agregar:hover {
-    background-color: var(--brand-primary-hover);
-    transform: translateY(-1px);
-}
-
-/* ---------- Contenedor de tabla ---------- */
-.table-container {
-    background-color: #ffffff;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-    border: 1px solid #e2e8f0;
-    overflow-x: auto;
-    overflow-y: auto;
-    margin: 0 32px 32px;
-    max-width: calc(100vw - 320px);
-    flex: 1;
-    min-height: 0;
-}
-
-.data-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14px;
-}
-
-.data-table th {
-    background-color: #f8fafc;
-    font-weight: 600;
-    color: #64748b;
-    text-transform: uppercase;
-    font-size: 12px;
-    letter-spacing: 0.5px;
-    padding: 16px 20px;
-    text-align: left;
-    border-bottom: 1px solid #e2e8f0;
-}
-
+/* ---------- Tablas y celdas renderizadas por JS ---------- */
 .data-table td {
-    padding: 16px 20px;
-    border-bottom: 1px solid #f1f5f9;
+    padding: 0.875rem 1.25rem;
     color: #334155;
+    vertical-align: middle;
 }
 
-.data-table tr:last-child td {
-    border-bottom: none;
+.data-table tbody tr:hover {
+    background-color: rgba(248, 250, 252, 0.85);
 }
 
-.data-table tr:hover {
-    background-color: #f8fafc;
-}
-
-/* ---------- Celdas específicas ---------- */
-.cliente-nombre {
+.cliente-nombre, .capitan-nombre {
     font-weight: 600;
     color: #0f172a;
     display: block;
 }
 
 .cliente-contacto {
-    font-size: 13px;
+    font-size: 0.75rem;
     color: #64748b;
     display: block;
-    margin-top: 4px;
+    margin-top: 2px;
 }
 
-.habitacion-badge {
+.cliente-inactivo {
+    background-color: #f8fafc;
+    opacity: 0.6;
+}
+
+.grupo-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.grupo-badge {
     display: inline-block;
+    width: fit-content;
+    padding: 0.2rem 0.6rem;
+    border-radius: 0.5rem;
+    background-color: #f1f5f9;
+    color: #334155;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.grupo-fechas, .embarcacion-matricula {
+    font-size: 0.75rem;
+    color: #94a3b8;
+}
+
+.embarcacion-nombre {
+    font-weight: 500;
+    color: #1e293b;
+    display: block;
+}
+
+.especie-favorita-badge, .especie-badge {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 0.5rem;
+    background-color: #ecfdf5;
+    color: #065f46;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.matricula-badge, .embarcacion-badge, .cantidad-captura {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 0.5rem;
     background-color: #f1f5f9;
     color: #475569;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 500;
+    font-size: 0.75rem;
+    font-weight: 600;
 }
 
-.embarcacion-info {
+.peso-captura {
+    font-weight: 700;
+    color: var(--brand-primary);
+}
+
+/* Barra de progreso en tabla clientes */
+.captura-info {
     display: flex;
     flex-direction: column;
     gap: 4px;
 }
 
-.embarcacion-nombre {
-    font-weight: 600;
-    color: #0f172a;
-}
-
-.embarcacion-codigo {
-    font-size: 12px;
-    color: #94a3b8;
-}
-
-.embarcacion-matricula {
-    font-size: 12px;
-    color: #64748b;
-    font-weight: 500;
-}
-
-.sin-asignar {
-    display: inline-block;
-    background-color: #fef3c7;
-    color: #92400e;
-    padding: 4px 10px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-/* ---------- Información del Grupo (reemplaza habitación) ---------- */
-.grupo-info {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.grupo-badge {
-    display: inline-block;
-    background-color: #f1f5f9;
-    color: #475569;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.grupo-fechas {
-    font-size: 12px;
-    color: #94a3b8;
-    font-weight: 500;
-    white-space: nowrap;
-}
-
-.especie-favorita-badge {
-    display: inline-block;
-    background-color: #f0fdf4;
-    color: #166534;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    border: 1px solid #bbf7d0;
-    white-space: nowrap;
-}
-
-.especie-favorita-info {
-    display: flex;
-    align-items: center;
-}
-
-/* ---------- Capturas vs Límite ---------- */
-.captura-info {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
 .captura-peso {
+    font-size: 0.75rem;
     font-weight: 700;
-    color: #0f172a;
-    font-size: 15px;
+    color: #1e293b;
 }
 
 .captura-progreso {
     width: 100%;
-    height: 6px;
+    height: 0.5rem;
     background-color: #e2e8f0;
-    border-radius: 3px;
+    border-radius: 9999px;
     overflow: hidden;
 }
 
 .captura-barra {
     height: 100%;
-    background-color: var(--brand-accent);
-    border-radius: 3px;
-    transition: width 0.5s ease;
+    background-color: #10b981;
+    border-radius: 9999px;
+    transition: width 0.3s ease;
 }
 
 .captura-porcentaje {
-    font-size: 12px;
+    font-size: 0.7rem;
     font-weight: 600;
     color: #64748b;
 }
 
-/* ---------- Acciones ---------- */
+/* Botones de acciones en tablas y tarjetas */
 .acciones {
     display: flex;
-    gap: 8px;
-}
-
-.btn-registrar {
-    background-color: var(--brand-accent-soft);
-    color: var(--brand-accent-text);
-    border: 1px solid var(--brand-accent);
-    border-radius: 6px;
-    padding: 8px 14px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
     align-items: center;
-    gap: 6px;
-    transition: all 0.2s;
-    white-space: nowrap;
-}
-
-.btn-registrar:hover {
-    background-color: var(--brand-accent);
-    color: #ffffff;
-}
-
-.btn-editar {
-    background-color: #f3f4f6;
-    color: #64748b;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
-    padding: 8px 14px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.2s;
-    white-space: nowrap;
-}
-
-.btn-editar:hover {
-    background-color: #e2e8f0;
-    color: #374151;
-}
-
-.btn-secondary {
-    background-color: #64748b;
-    color: #ffffff;
-    border: 1px solid #475569;
-    border-radius: 6px;
-    padding: 8px 14px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.2s;
-    white-space: nowrap;
-}
-
-.btn-secondary:hover {
-    background-color: #475569;
-    border-color: #334155;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    flex-wrap: wrap;
 }
 
 .btn-registrar-captura {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
     background-color: var(--brand-accent-soft);
     color: var(--brand-accent-text);
-    border: 1px solid var(--brand-accent);
-    border-radius: 6px;
-    padding: 8px 14px;
-    font-size: 13px;
-    font-weight: 600;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.2s;
-    white-space: nowrap;
+    transition: opacity 0.2s;
 }
 
 .btn-registrar-captura:hover {
-    background-color: var(--brand-accent);
-    color: #ffffff;
+    opacity: 0.85;
 }
 
-/* ---------- Clientes inactivos ---------- */
-.cliente-inactivo {
-    background-color: #f1f5f9 !important;
-    opacity: 0.6;
-}
-
-.cliente-inactivo:hover {
-    background-color: #e2e8f0 !important;
-    opacity: 0.7;
-}
-
-.cliente-inactivo .cliente-nombre {
-    color: #94a3b8 !important;
-}
-
-.cliente-inactivo .cliente-contacto {
-    color: #64748b !important;
-}
-
-.cliente-inactivo .grupo-badge {
-    background-color: #cbd5e1 !important;
-    color: #64748b !important;
-}
-
-.btn-eliminar {
-    background-color: #fecaca;
-    color: #991b1b;
-    border: 1px solid #ef4444;
-    border-radius: 6px;
-    padding: 8px 14px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.2s;
-    white-space: nowrap;
-}
-
-.btn-eliminar:hover {
-    background-color: #ef4444;
-    color: #ffffff;
-    border-color: #dc2626;
-}
-
-.btn-editar-pasajeros {
-    background-color: #f3f4f6;
-    color: #64748b;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
-    padding: 8px 14px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.2s;
-    white-space: nowrap;
-    margin-left: 8px;
-}
-
-.btn-editar-pasajeros:hover {
-    background-color: #e2e8f0;
-    color: #374151;
-}
-
-.btn-editar-capitan {
-    background-color: #f3f4f6;
-    color: #64748b;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
-    padding: 6px 12px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    transition: all 0.2s;
-    white-space: nowrap;
-}
-
-.btn-editar-capitan:hover {
-    background-color: #e2e8f0;
-    color: #374151;
-}
-
-.btn-editar-grupo,
-.btn-eliminar-grupo {
-    background-color: #f3f4f6;
-    color: #64748b;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
-    padding: 6px 12px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
+.btn-editar, .btn-editar-capitan, .btn-editar-grupo, .btn-editar-captura, .btn-editar-pasajeros {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    transition: all 0.2s;
-    white-space: nowrap;
-}
-
-.btn-editar-grupo:hover {
-    background-color: #e2e8f0;
-    color: #374151;
-}
-
-.btn-eliminar-grupo {
-    background-color: #fecaca;
-    color: #991b1b;
-    border: 1px solid #ef4444;
-}
-
-.btn-eliminar-grupo:hover {
-    background-color: #ef4444;
-    color: #ffffff;
-    border-color: #dc2626;
-}
-
-.btn-editar-captura,
-.btn-eliminar-captura {
-    background-color: #f3f4f6;
-    color: #64748b;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
-    padding: 6px 12px;
-    font-size: 12px;
+    gap: 0.35rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
     font-weight: 600;
+    background-color: #f8fafc;
+    color: #334155;
+    border: 1px solid #e2e8f0;
     cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-editar:hover, .btn-editar-capitan:hover, .btn-editar-grupo:hover, .btn-editar-captura:hover, .btn-editar-pasajeros:hover {
+    background-color: #e2e8f0;
+}
+
+.btn-eliminar, .btn-eliminar-grupo, .btn-eliminar-captura {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    transition: all 0.2s;
-    white-space: nowrap;
-}
-
-.btn-editar-captura:hover {
-    background-color: #e2e8f0;
-    color: #374151;
-}
-
-.btn-eliminar-captura {
-    background-color: #fecaca;
-    color: #991b1b;
-    border: 1px solid #ef4444;
-}
-
-.btn-eliminar-captura:hover {
-    background-color: #ef4444;
-    color: #ffffff;
-    border-color: #dc2626;
-}
-
-/* ---------- Modal ---------- */
-.modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: none;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-    backdrop-filter: blur(4px);
-}
-
-.modal-overlay.active {
-    display: flex;
-}
-
-.modal-container {
-    background-color: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-    width: 100%;
-    max-width: 500px;
-    max-height: 90vh;
-    overflow-y: auto;
-    animation: modalFadeIn 0.3s ease-out;
-}
-
-@keyframes modalFadeIn {
-    from { opacity: 0; transform: translateY(-20px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 24px;
-    border-bottom: 1px solid #f1f5f9;
-}
-
-.modal-title {
-    font-size: 18px;
-    font-weight: 700;
-    color: #0f172a;
-    margin: 0;
-}
-
-.modal-close {
-    background: none;
-    border: none;
-    font-size: 24px;
+    gap: 0.35rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background-color: #ffe4e6;
+    color: #be123c;
     cursor: pointer;
-    color: #94a3b8;
-    line-height: 1;
+    transition: background-color 0.2s;
 }
 
-.modal-close:hover {
-    color: #0f172a;
+.btn-eliminar:hover, .btn-eliminar-grupo:hover, .btn-eliminar-captura:hover {
+    background-color: #fecdd3;
 }
 
-.modal-body {
-    padding: 24px;
+.btn-secondary {
+    background-color: #475569 !important;
+    color: #ffffff !important;
 }
 
-.modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    padding: 16px 24px;
-    border-top: 1px solid #f1f5f9;
-}
-
-/* ---------- Mensajes de estado ---------- */
-.mensaje-tabla {
-    padding: 16px 24px;
-    margin: 0;
-    font-size: 14px;
-    font-weight: 500;
-    text-align: center;
-}
-
-.mensaje-tabla.error {
-    background-color: #fef2f2;
-    color: #991b1b;
-    border-left: 4px solid #ef4444;
-}
-
-/* ---------- Hero section (Dashboard) ---------- */
-.hero-section {
-    background-color: #ffffff;
-    padding: 24px 32px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.active-profile {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 14px;
-    color: #64748b;
-}
-
-.profile-dot {
-    width: 8px;
-    height: 8px;
-    background-color: #22c55e;
-    border-radius: 50%;
-    display: inline-block;
-}
-
-.hero-actions {
-    display: flex;
-    gap: 12px;
-}
-
-.btn {
-    padding: 10px 18px;
-    border-radius: 8px;
-    border: none;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: all 0.2s;
-}
-
-.btn-primary {
-    background-color: var(--brand-primary);
-    color: #ffffff;
-}
-
-.btn-primary:hover {
-    background-color: var(--brand-primary-hover);
-}
-
-.btn-outline {
-    background-color: #ffffff;
-    color: var(--brand-primary);
-    border: 1px solid #bae6fd;
-}
-
-.btn-outline:hover {
-    background-color: #eff6ff;
-}
-
-.btn-icon {
-    font-size: 16px;
-}
-
-/* ---------- Tarjetas de estadísticas ---------- */
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 20px;
-    padding: 0 32px 32px;
-    flex: 1;
-    overflow: hidden;
-}
-
-.stat-card {
-    background-color: #ffffff;
-    border-radius: 12px;
-    padding: 24px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    border: 1px solid #f1f5f9;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: 100%;
-    min-height: 220px;
-}
-
-.stat-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-}
-
-.stat-title {
-    font-size: 12px;
-    color: #64748b;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.stat-icon {
-    font-size: 20px;
-    background-color: #eff6ff;
-    padding: 8px;
-    border-radius: 8px;
-    color: #2563eb;
-}
-
-.stat-value {
-    font-size: 32px;
-    font-weight: 800;
-    color: #111827;
-    margin-bottom: 4px;
-}
-
-.stat-sub {
-    font-size: 14px;
-    color: #64748b;
-    margin-bottom: 8px;
-}
-
-.stat-unit {
-    font-size: 20px;
-    font-weight: 700;
-    color: #111827;
-    margin-left: 4px;
-}
-
-.stat-badge {
-    font-size: 12px;
-    background-color: #fef3c7;
-    color: #92400e;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-weight: 600;
-    display: inline-block;
-    margin-bottom: 8px;
-}
-
-.stat-footer {
-    font-size: 12px;
-    color: #94a3b8;
-}
-
-.stat-card {
-    background-color: #ffffff;
-    border-radius: 12px;
-    padding: 24px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-    border: 1px solid #f1f5f9;
-}
-
-.stat-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-}
-
-.stat-title {
-    font-size: 14px;
-    color: #64748b;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.stat-icon {
-    font-size: 20px;
-    background-color: var(--brand-accent-soft);
-    padding: 8px;
-    border-radius: 8px;
-    color: var(--brand-accent-text);
-}
-
-.stat-value {
-    font-size: 32px;
-    font-weight: 800;
-    color: #0f172a;
-    margin-bottom: 4px;
-}
-
-.stat-sub {
-    font-size: 14px;
-    color: #64748b;
-    margin-bottom: 8px;
-}
-
-.stat-unit {
-    font-size: 20px;
-    font-weight: 700;
-    color: #0f172a;
-    margin-left: 4px;
-}
-
-.stat-badge {
-    font-size: 12px;
-    background-color: #fef3c7;
-    color: #92400e;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-weight: 600;
-    display: inline-block;
-    margin-bottom: 8px;
-}
-
-.stat-footer {
-    font-size: 13px;
-    color: #94a3b8;
-}
-
-/* ---------- Tabla de salidas (Dashboard) ---------- */
-.table-section {
-    padding: 32px;
-}
-
-.section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 16px;
-    flex-wrap: wrap;
-    gap: 16px;
-}
-
-.section-title {
-    font-size: 18px;
-    font-weight: 700;
-    color: #0f172a;
-    margin: 0;
-}
-
-.section-subtitle {
-    font-size: 13px;
-    color: #64748b;
-    margin: 4px 0 0;
-    max-width: 600px;
-}
-
-.departure-time {
-    font-size: 13px;
-    color: #64748b;
-    background-color: #f1f5f9;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-weight: 500;
-    white-space: nowrap;
-}
-
-/* ---------- Grid de Embarcaciones (Tarjetas) ---------- */
-.embarcaciones-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-    gap: 24px;
-    padding: 32px;
-}
-
+/* ---------- Tarjetas de Embarcaciones (#contenedor-embarcaciones) ---------- */
 .tarjeta-embarcacion {
     background-color: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    border: 1px solid #f1f5f9;
-    overflow: hidden;
+    border-radius: 1rem;
+    padding: 1.25rem;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
     display: flex;
     flex-direction: column;
-    min-height: 420px;
+    justify-content: space-between;
+    gap: 1rem;
 }
 
 .tarjeta-header {
     display: flex;
+    align-items: flex-start;
     justify-content: space-between;
-    align-items: center;
-    padding: 16px 20px;
-    border-bottom: 1px solid #f1f5f9;
+    gap: 0.5rem;
+    flex-wrap: wrap;
 }
 
 .tarjeta-nombre {
-    font-size: 18px;
     font-weight: 700;
+    font-size: 1rem;
     color: #0f172a;
-    margin: 0;
 }
 
 .tarjeta-matricula {
-    font-size: 13px;
+    font-size: 0.75rem;
+    font-family: monospace;
     color: #64748b;
-    margin-top: 4px;
     display: block;
 }
 
 .tarjeta-capitan {
-    font-size: 13px;
-    color: #475569;
+    font-size: 0.75rem;
     font-weight: 500;
     background-color: #f1f5f9;
-    padding: 4px 10px;
-    border-radius: 6px;
-    white-space: nowrap;
-    margin-left: 12px;
-    display: inline-block;
+    color: #475569;
+    padding: 0.25rem 0.6rem;
+    border-radius: 0.5rem;
 }
 
 .estado-badge {
-    font-size: 12px;
+    padding: 0.25rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
     font-weight: 600;
-    padding: 6px 12px;
-    border-radius: 20px;
-    white-space: nowrap;
 }
 
-.estado-activo {
-    background-color: #d1fae5;
-    color: #065f46;
-}
-
-.estado-mantenimiento {
-    background-color: #fef3c7;
-    color: #92400e;
-}
-
-.estado-inactivo {
-    background-color: #f1f5f9;
-    color: #64748b;
-}
+.estado-activo { background-color: #d1fae5; color: #065f46; }
+.estado-mantenimiento { background-color: #fef3c7; color: #92400e; }
+.estado-inactivo { background-color: #f1f5f9; color: #475569; }
 
 .tarjeta-contenido {
-    padding: 20px;
-    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 0.85rem;
 }
 
-.pasajeros-info {
+.pasajeros-info, .peso-acumulado-label {
     display: flex;
     justify-content: space-between;
     align-items: center;
-}
-
-.pasajeros-label {
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 0.75rem;
     color: #64748b;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
 }
 
-.pasajeros-contador {
-    font-size: 18px;
-    font-weight: 800;
-    color: #0f172a;
-}
-
-.pasajeros-maximo {
-    font-size: 14px;
-    color: #64748b;
-    margin-left: 4px;
-}
-
-.barra-ocupacion {
-    width: 100%;
-    height: 6px;
-    background-color: #e2e8f0;
-    border-radius: 3px;
-    overflow: hidden;
-    margin-top: 8px;
-}
-
-.barra-ocupacion-fill {
-    height: 100%;
-    background-color: #0284c7;
-    border-radius: 3px;
-    transition: width 0.5s ease;
-}
-
-/* Barra de progreso de peso acumulado */
-.peso-acumulado-section {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 4px;
-}
-
-.peso-acumulado-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    font-weight: 600;
-    color: #475569;
-}
-
-.peso-acumulado-valor {
+.pasajeros-contador, .peso-acumulado-valor {
     font-weight: 700;
     color: #0f172a;
 }
 
-.barra-peso {
+.barra-ocupacion, .barra-peso {
     width: 100%;
-    height: 6px;
-    background-color: #e2e8f0;
-    border-radius: 3px;
+    height: 0.5rem;
+    background-color: #f1f5f9;
+    border-radius: 9999px;
     overflow: hidden;
+    margin-top: 0.35rem;
+}
+
+.barra-ocupacion-fill {
+    height: 100%;
+    background-color: var(--brand-primary);
+    border-radius: 9999px;
 }
 
 .barra-peso-fill {
     height: 100%;
-    background-color: #06b6d4;
-    border-radius: 3px;
-    transition: width 0.5s ease;
+    background-color: var(--brand-accent);
+    border-radius: 9999px;
 }
 
-.barra-peso-fill.peligro {
-    background-color: #ef4444;
-}
-
-.barra-peso-fill.alerta {
-    background-color: #f59e0b;
-}
-
-.tripulacion-section {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
+.barra-peso-fill.alerta { background-color: #f59e0b; }
+.barra-peso-fill.peligro { background-color: #ef4444; }
 
 .tripulacion-titulo {
-    font-size: 12px;
+    font-size: 0.68rem;
     font-weight: 600;
-    color: #64748b;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+    display: block;
+    margin-bottom: 0.35rem;
 }
 
 .pasajeros-lista {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 0.35rem;
 }
 
 .pasajero-chip {
+    padding: 0.25rem 0.6rem;
+    border-radius: 0.5rem;
     background-color: #f1f5f9;
-    color: #475569;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 13px;
+    color: #334155;
+    font-size: 0.75rem;
     font-weight: 500;
 }
 
 .sin-pasajeros {
-    font-size: 13px;
-    color: #94a3b8;
+    font-size: 0.75rem;
     font-style: italic;
+    color: #94a3b8;
 }
 
 .cambio-estado {
+    padding-top: 0.75rem;
+    border-top: 1px solid #f1f5f9;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    align-items: flex-start;
-    margin-top: auto;
-    padding-top: 16px;
-    border-top: 1px solid #f1f5f9;
+    gap: 0.6rem;
 }
 
-.fila-capitan,
-.fila-estado {
+.fila-capitan, .fila-estado {
     display: flex;
     align-items: center;
-    gap: 10px;
-    width: 100%;
-}
-
-.fila-capitan .select-capitan {
-    flex: 1;
-    min-width: 180px;
-}
-
-.fila-estado .select-estado {
-    flex: 1;
-    min-width: 140px;
-}
-
-.fila-estado .btn-editar-pasajeros {
-    flex-shrink: 0;
-    margin-left: 0;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
 }
 
 .cambio-estado-label {
-    font-size: 13px;
+    font-size: 0.75rem;
     color: #64748b;
 }
 
-.select-estado {
-    font-size: 13px;
-    color: #0f172a;
-    background-color: #f1f5f9;
+.select-capitan, .select-estado {
+    font-size: 0.75rem;
+    font-weight: 600;
+    background-color: #f8fafc;
     border: 1px solid #e2e8f0;
-    border-radius: 6px;
-    padding: 6px 12px;
-    cursor: pointer;
-    min-width: 120px;
+    border-radius: 0.5rem;
+    padding: 0.375rem 0.6rem;
+    color: #334155;
+    flex: 1;
+    min-width: 130px;
 }
 
-.select-estado:focus {
-    outline: none;
-    border-color: #0284c7;
-}
-
-.select-capitan {
-    font-size: 13px;
-    color: #0f172a;
-    background-color: #f1f5f9;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
-    padding: 6px 12px;
-    cursor: pointer;
-    min-width: 150px;
-}
-
-.select-capitan:focus {
-    outline: none;
-    border-color: #0284c7;
-}
-
-/* Opción deshabilitada (cliente/pasajero ya asignado a otra embarcación) */
-.cliente-ocupado,
-option:disabled {
-    opacity: 0.45;
-    color: #94a3b8;
-    background-color: #f1f5f9;
-}
-
-/* ---------- Badges de Libreta de Mar ---------- */
-.libreta-vigente,
-.libreta-por-vencer,
-.libreta-sin-registro,
-.libreta-vencida {
+/* ---------- Badges de Capitanes ---------- */
+.libreta-vigente, .libreta-por-vencer, .libreta-sin-registro, .libreta-vencida,
+.disponibilidad-en-mar, .disponibilidad-disponible, .disponibilidad-descanso, .disponibilidad-sin-embarcacion {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
+    gap: 0.35rem;
+    padding: 0.25rem 0.65rem;
     border-radius: 9999px;
-    font-size: 13px;
+    font-size: 0.75rem;
     font-weight: 600;
     white-space: nowrap;
 }
 
-.libreta-vigente {
-    background-color: #d1fae5;
-    color: #065f46;
-}
+.libreta-vigente, .disponibilidad-disponible { background-color: #d1fae5; color: #065f46; }
+.libreta-por-vencer { background-color: #fef3c7; color: #92400e; }
+.libreta-vencida { background-color: #fee2e2; color: #991b1b; }
+.libreta-sin-registro, .disponibilidad-sin-embarcacion { background-color: #f1f5f9; color: #64748b; }
+.disponibilidad-en-mar { background-color: #e0f2fe; color: #075985; }
+.disponibilidad-descanso { background-color: #e2e8f0; color: #334155; }
 
-.libreta-por-vencer {
-    background-color: #fef3c7;
-    color: #92400e;
-}
+/* ---------- Barra de progreso de Capturas y Mensajes ---------- */
+.progress-fill { background-color: #10b981; }
+.progress-fill.alerta { background-color: #f59e0b; }
+.progress-fill.peligro { background-color: #ef4444; }
 
-.libreta-sin-registro {
-    background-color: #f1f5f9;
-    color: #64748b;
-}
-
-.libreta-vencida {
-    background-color: #fee2e2;
-    color: #991b1b;
-}
-
-/* Tamaño y alineación de emojis dentro de los badges */
-.libreta-vigente::before,
-.libreta-por-vencer::before,
-.libreta-sin-registro::before {
-    font-size: 16px;
-    line-height: 1;
-    display: inline-block;
-}
-
-/* ---------- Badges de Disponibilidad ---------- */
-.disponibilidad-en-mar,
-.disponibilidad-disponible,
-.disponibilidad-descanso,
-.disponibilidad-sin-embarcacion {
-    padding: 4px 10px;
-    border-radius: 9999px;
-    font-size: 13px;
+.mensaje-registro, .mensaje-tabla {
+    padding: 0.65rem 1rem;
+    border-radius: 0.75rem;
+    font-size: 0.8rem;
     font-weight: 600;
-    white-space: nowrap;
-    display: inline-block;
-}
-
-.disponibilidad-en-mar {
-    background-color: #dbeafe;
-    color: #1e40af;
-}
-
-.disponibilidad-disponible {
-    background-color: #d1fae5;
-    color: #065f46;
-}
-
-.disponibilidad-descanso {
-    background-color: #e2e8f0;
-    color: #475569;
-}
-
-.disponibilidad-sin-embarcacion {
-    background-color: #f1f5f9;
-    color: #94a3b8;
-}
-
-/* ---------- Condiciones Marinas (Open-Meteo) ---------- */
-.clima-marino-section {
-    margin: 0 32px 32px;
-    max-width: calc(100vw - 320px);
-    flex: 1;
-    min-height: 0;
-}
-
-.clima-marino-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 16px;
-    margin-top: 16px;
-}
-
-.clima-card {
-    background-color: #ffffff;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    border: 1px solid #f1f5f9;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    min-height: 140px;
-    justify-content: center;
-}
-
-.clima-icono {
-    font-size: 32px;
-    margin-bottom: 12px;
-}
-
-.clima-titulo {
-    font-size: 13px;
-    font-weight: 600;
-    color: #64748b;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 8px;
-}
-
-.clima-valor {
-    font-size: 28px;
-    font-weight: 800;
-    color: #111827;
-    margin-bottom: 4px;
-}
-
-.clima-unidad {
-    font-size: 14px;
-    color: #94a3b8;
-    font-weight: 500;
-}
-
-.clima-footer {
-    font-size: 12px;
-    color: #64748b;
-    font-weight: 500;
-    margin-top: auto;
-}
-
-.estado-mar-card {
-    background-color: #f1f5f9;
-    border: 2px solid;
-    text-transform: uppercase;
-}
-
-.estado-mar-card.calmado {
-    background-color: #d1fae5;
-    border-color: #065f46;
-    color: #065f46;
-}
-
-.estado-mar-card.leve {
-    background-color: #fef3c7;
-    border-color: #92400e;
-    color: #92400e;
-}
-
-.estado-mar-card.agitado {
-    background-color: #fee2e2;
-    border-color: #991b1b;
-    color: #991b1b;
-}
-
-.estado-mar-card.peligro {
-    background-color: #fecaca;
-    border-color: #7f1d1d;
-    color: #7f1d1d;
-}
-
-/* ---------- Estilos específicos de tabla Capturas ---------- */
-.peso-captura {
-    font-weight: 700;
-    color: #0f172a;
-    font-size: 14px;
-}
-
-.especie-badge {
-    font-size: 13px;
-    color: #475569;
-    background-color: #f1f5f9;
-    padding: 4px 10px;
-    border-radius: 6px;
-    display: inline-block;
-}
-
-.fecha-captura {
-    font-size: 13px;
-    color: #64748b;
-    font-weight: 500;
-}
-
-.pasajero-captura {
-    font-size: 13px;
-    color: #475569;
-    font-weight: 500;
-}
-
-.capitan-captura {
-    font-size: 13px;
-    color: #475569;
-    font-weight: 500;
-}
-
-.cantidad-captura {
-    font-size: 13px;
-    color: #475569;
-    font-weight: 600;
-    background-color: #f1f5f9;
-    padding: 4px 10px;
-    border-radius: 6px;
-    display: inline-block;
-}
-
-/* ---------- Formulario de Registro de Captura ---------- */
-.capture-form-container {
-    background-color: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    border: 1px solid #f1f5f9;
-    margin: 0 32px 24px;
-    max-width: calc(100vw - 320px);
-    flex-shrink: 0;    
-    overflow: visible;   
-}
-
-.capture-form {
-    padding: 32px 40px;
-}
-
-.capture-form-title {
-    font-size: 18px;
-    font-weight: 700;
-    color: #0f172a;
-    margin: 0 0 20px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.capture-form-title::before {
-    content: '🎣';
-    font-size: 20px;
-}
-
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 16px;
-    margin-bottom: 20px;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.form-label {
-    font-size: 13px;
-    font-weight: 600;
-    color: #374151;
-}
-
-.form-select,
-.form-input {
-    width: 100%;
-    padding: 10px 14px;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    font-size: 14px;
-    color: #0f172a;
-    background-color: #ffffff;
-    transition: all 0.2s;
-}
-
-.form-select:focus,
-.form-input:focus {
-    outline: none;
-    border-color: #0284c7;
-    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
-}
-
-.form-hint {
-    font-size: 12px;
-    color: #64748b;
-    margin-top: 4px;
-}
-
-.capture-calculo {
-    background-color: #f8fafc;
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 20px;
-    border: 1px solid #f1f5f9;
-}
-
-.calculo-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    padding: 6px 0;
-    border-bottom: 1px solid #f1f5f9;
-}
-
-.calculo-item:last-child {
-    border-bottom: none;
-}
-
-.calculo-label {
-    font-size: 13px;
-    color: #64748b;
-    font-weight: 500;
-}
-
-.calculo-valor {
-    font-size: 14px;
-    font-weight: 700;
-    color: #0f172a;
-}
-
-.calculo-valort {
-    font-size: 14px;
-    font-weight: 700;
-    color: #0f172a;
-}
-
-.progress-bar {
-    width: 100%;
-    height: 8px;
-    background-color: #e2e8f0;
-    border-radius: 4px;
-    overflow: hidden;
-    margin-top: 8px;
-}
-
-.progress-fill {
-    height: 100%;
-    background-color: #0284c7;
-    border-radius: 4px;
-    transition: width 0.5s ease, background-color 0.3s ease;
-}
-
-.progress-fill.peligro {
-    background-color: #ef4444;
-}
-
-.progress-fill.alerta {
-    background-color: #f59e0b;
-}
-
-.form-actions {
-    display: flex !important;
-    gap: 12px;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-top: 16px;
-    visibility: visible !important;
-    opacity: 1 !important;
-}
-
-.form-actions .btn {
-    visibility: visible !important;
-    opacity: 1 !important;
-    display: inline-flex !important;
-}
-
-.btn-sm {
-    padding: 8px 16px;
-    font-size: 13px;
-}
-
-.mensaje-registro {
-    margin-top: 12px;
-    padding: 10px 14px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 500;
     display: none;
 }
 
 .mensaje-registro.exito {
+    display: block;
     background-color: #d1fae5;
     color: #065f46;
-    border: 1px solid #bbf7d0;
-    display: block;
 }
 
-.mensaje-registro.error {
-    background-color: #fef2f2;
+.mensaje-registro.error, .mensaje-tabla.error {
+    display: block;
+    background-color: #fee2e2;
     color: #991b1b;
-    border: 1px solid #fecaca;
-    display: block;
 }
 
-.table-section {
-    margin: 0 32px 32px;
-}
+/* Scrollbar limpio */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #e2e8f0; }
+::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
 
-.table-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-    padding: 0;
-}
-
-.section-title {
-    font-size: 16px;
-    font-weight: 700;
-    color: #0f172a;
-    margin: 0;
-}
-
-/* ---------- Estilos específicos de tabla Capitanes ---------- */
-.capitan-nombre {
-    font-weight: 600;
-    color: #0f172a;
-    font-size: 14px;
-}
-
-.matricula-badge {
-    font-size: 13px;
-    color: #64748b;
-    font-family: 'Courier New', monospace;
-    font-weight: 500;
-    background-color: #f1f5f9;
-    padding: 4px 10px;
-    border-radius: 6px;
-    display: inline-block;
-}
-
-.embarcacion-badge {
-    font-size: 13px;
-    color: #475569;
-    font-weight: 500;
-    background-color: #f8fafc;
-    padding: 4px 10px;
-    border-radius: 6px;
-    display: inline-block;
-}
-
-/* ---------- Scrollbar limpio ---------- */
-::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-}
-::-webkit-scrollbar-track {
-    background: #e2e8f0;
-}
-::-webkit-scrollbar-thumb {
-    background: #94a3b8;
-    border-radius: 9999px;
-}
-
-/* ---------- Responsivo ---------- */
-/* ---------- Botón móvil y overlay ---------- */
-.header-top-row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-
-.btn-menu-movil {
-    display: none;
-    background-color: var(--brand-sidebar);
-    color: #ffffff;
-    border: none;
-    border-radius: 8px;
-    width: 40px;
-    height: 40px;
-    font-size: 20px;
-    cursor: pointer;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.sidebar-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background-color: rgba(15, 23, 42, 0.55);
-    z-index: 998;
-}
-
-.sidebar-overlay.active {
-    display: block;
-}
-
-/* ---------- Responsive (Tablets y Móviles) ---------- */
-@media (max-width: 1024px) {
-    .clima-header {
-        flex-wrap: wrap;
-        gap: 12px;
-        width: 100%;
-    }
-
-    .clima-estado {
-        margin-left: 0;
-    }
-
-    .embarcaciones-grid {
-        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-        padding: 20px;
-    }
-}
-
-@media (max-width: 768px) {
-    body {
-        height: auto;
-        min-height: 100vh;
-        overflow-x: hidden;
-        overflow-y: auto;
-    }
-
-    .btn-menu-movil {
-        display: flex;
-    }
-
-    /* Sidebar deslizable desde la izquierda */
-    .sidebar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        width: 260px;
-        height: 100vh;
-        z-index: 999;
-        transform: translateX(-100%);
-        transition: transform 0.25s ease;
-    }
-
-    .sidebar.open {
-        transform: translateX(0);
-    }
-
-    .main-content {
-        width: 100%;
-        overflow-y: visible;
-    }
-
-    .main-header {
-        padding: 16px;
-    }
-
-    .page-title {
-        font-size: 20px;
-    }
-
-    /* Barra del clima en cuadrícula de 2 columnas */
-    .clima-header {
-        padding: 10px 12px;
-        gap: 10px;
-    }
-
-    .clima-item {
-        min-width: calc(50% - 8px);
-    }
-
-    .clima-estado {
-        width: 100%;
-        justify-content: center;
-    }
-
-    /* Hero y tarjetas del Dashboard */
-    .hero-section {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 12px;
-        padding: 16px;
-    }
-
-    .hero-actions {
-        flex-direction: column;
-    }
-
-    .hero-actions .btn {
-        width: 100%;
-        justify-content: center;
-    }
-
-    .stats-grid {
-        grid-template-columns: 1fr;
-        padding: 16px;
-        gap: 14px;
-        overflow: visible;
-    }
-
-    .stat-card {
-        min-height: auto;
-        padding: 18px;
-    }
-
-    /* Encabezados de vistas, buscadores y formularios */
-    .view-header {
-        padding: 16px 16px 0;
-        margin-bottom: 16px;
-    }
-
-    .search-actions {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 0 16px;
-    }
-
-    .search-box {
-        min-width: 100%;
-    }
-
-    .btn-agregar {
-        justify-content: center;
-    }
-
-    .capture-form-container {
-        margin: 0 16px 20px;
-        max-width: none;
-    }
-
-    .capture-form {
-        padding: 20px 16px;
-    }
-
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .form-actions {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .form-actions .btn {
-        width: 100%;
-        justify-content: center;
-    }
-
-    /* Tablas con scroll horizontal limpio */
-    .table-section {
-        margin: 0 16px 24px;
-        padding: 0;
-    }
-
-    .table-container {
-        margin: 0 16px 24px;
-        max-width: calc(100vw - 32px);
-    }
-
-    .table-section .table-container {
-        margin: 0;
-        max-width: 100%;
-    }
-
-    /* Tarjetas de embarcaciones */
-    .embarcaciones-grid {
-        grid-template-columns: 1fr;
-        padding: 16px;
-        gap: 16px;
-    }
-
-    .tarjeta-embarcacion {
-        min-height: auto;
-    }
-
-    .tarjeta-header {
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    .tarjeta-capitan {
-        margin-left: 0;
-    }
-
-    .fila-capitan,
-    .fila-estado {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .fila-estado .btn-editar-pasajeros {
-        width: 100%;
-        justify-content: center;
-    }
-
-    /* Modales */
-    .modal-container {
-        width: 92%;
-        max-width: 92%;
-        margin: 16px;
-    }
-
-    .modal-footer {
-        flex-direction: column;
-    }
-
-    .modal-footer .btn {
-        width: 100%;
-        justify-content: center;
-    }
-}
-
-/* Ocultar controles de creación, edición y eliminación para Consultor y Capitán */
+/* ---------- Permisos por Rol (Solo lectura para Consultor y Capitán) ---------- */
 body.solo-lectura .capture-form-container,
 body.solo-lectura .hero-actions,
 body.solo-lectura #btn-agregar-cliente,
@@ -2175,7 +552,6 @@ body.solo-lectura .cambio-estado {
     display: none !important;
 }
 
-/* Ocultar la columna ACCIONES de las tablas en modo solo lectura */
 body.solo-lectura .data-table th:last-child,
 body.solo-lectura .data-table td:last-child {
     display: none !important;

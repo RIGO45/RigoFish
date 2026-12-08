@@ -14,10 +14,15 @@ document.addEventListener('DOMContentLoaded', function() {
     const pageTitle = document.getElementById('page-title');
     const pageSubtitle = document.getElementById('page-subtitle');
 
+
     // MENÚ RESPONSIVO (MÓVIL / TABLET)
     const btnMenuMovil = document.getElementById('btn-menu-movil');
     const sidebar = document.querySelector('.sidebar');
     const sidebarOverlay = document.getElementById('sidebar-overlay');
+    const btnCerrarMenuMovil = document.getElementById('btn-cerrar-menu-movil');
+    if (btnCerrarMenuMovil) {
+        btnCerrarMenuMovil.addEventListener('click', cerrarSidebarMovil);
+    }
 
     function cerrarSidebarMovil() {
         if (sidebar) sidebar.classList.remove('open');
@@ -2675,6 +2680,9 @@ document.addEventListener('DOMContentLoaded', function() {
         // 1. Si NO es admin (consultor o capitan), ocultar formularios y botones de edición/eliminación
         if (rol !== 'admin') {
             document.body.classList.add('solo-lectura');
+        } else {
+            cargarStats();
+            cargarClimaMarino();
         }
 
         // 2. Si es capitan, ocultar pestañas que no le corresponden y abrir directo Embarcaciones
