@@ -128,3 +128,184 @@ body {
         margin-bottom: 22px;
     }
 }
+
+/* =========================================================
+   Estilos Login y Registro — Hotel Mar de Cortés (RIGOFISH)
+   ========================================================= */
+:root {
+    --brand-header: #091d36;
+    --brand-primary: #0284c7;
+    --brand-primary-hover: #0369a1;
+    --brand-accent: #06b6d4;
+    --brand-ring: rgba(2, 132, 199, 0.22);
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+}
+
+/* Fondo azul marino profundo */
+.login-bg {
+    background: radial-gradient(circle at 25% 20%, #103561 0%, #0a2240 45%, #061529 100%);
+}
+
+.bg-brand-header {
+    background-color: var(--brand-header);
+}
+
+.bg-brand-primary {
+    background-color: var(--brand-primary);
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.bg-brand-primary:hover {
+    background-color: var(--brand-primary-hover);
+}
+
+.text-brand-primary {
+    color: var(--brand-primary);
+}
+
+.focus-brand:focus {
+    outline: none;
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 3px var(--brand-ring);
+}
+
+.tab-fade {
+    animation: fadeIn 0.28s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Alertas dinámicas controladas por js/script.js y js/registro.js */
+.mensaje {
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+    display: none;
+}
+
+.mensaje.error {
+    background-color: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.mensaje.exito {
+    background-color: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+/* =========================================================
+   Compatibilidad con registro.html
+   ========================================================= */
+body:not(.login-bg) {
+    background: radial-gradient(circle at 25% 20%, #103561 0%, #0a2240 45%, #061529 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    box-sizing: border-box;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 440px;
+}
+
+.login-box {
+    background: #ffffff;
+    padding: 2rem;
+    border-radius: 1rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+}
+
+.login-box h2 {
+    color: #0f172a;
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.375rem;
+    color: #334155;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    box-sizing: border-box;
+    font-size: 0.875rem;
+    background-color: #ffffff;
+    color: #0f172a;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 3px var(--brand-ring);
+}
+
+.btn-registro {
+    width: 100%;
+    padding: 0.85rem;
+    background-color: var(--brand-primary);
+    color: #ffffff;
+    border: none;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-registro:hover {
+    background-color: var(--brand-primary-hover);
+}
+
+.enlace-volver {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #f1f5f9;
+    text-align: center;
+    font-size: 0.875rem;
+    color: #64748b;
+}
+
+.enlace-volver a {
+    color: var(--brand-primary);
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.enlace-volver a:hover {
+    text-decoration: underline;
+}
