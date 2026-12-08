@@ -49,7 +49,7 @@ $f2 = $res2->fetch_assoc();
 $stats['embarcaciones_mar'] = [
     'valor' => (int)$f2['total'],
     'unidad' => 'barcos',
-    'subtitulo' => 'Flota activa operando'
+    'subtitulo' => 'Flota activa '
 ];
 
 // 3. Clientes Activos - Pasajeros con captura hoy (o asignados a embarcación activa)
@@ -106,10 +106,10 @@ $stats['salidas_hoy'] = [
     'subtitulo' => 'Embarcaciones con pasajeros asignados'
 ];
 
-// 7. Capitanes Disponibles - Capitanes no asignados a embarcación activa
-$sql7 = "SELECT COUNT(c.id) AS total 
+// 7. Capitanes Libres - Capitanes sin ninguna embarcación asignada
+$sql7 = "SELECT COUNT(DISTINCT c.id) AS total 
          FROM capitan c 
-         LEFT JOIN embarcacion e ON e.id_capitan = c.id AND e.estado = 'activa'
+         LEFT JOIN embarcacion e ON e.id_capitan = c.id
          WHERE e.id IS NULL";
 $res7 = $conexion->query($sql7);
 $f7 = $res7->fetch_assoc();

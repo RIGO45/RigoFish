@@ -530,6 +530,26 @@ body {
     color: #991b1b;
 }
 
+/* ---------- Barra de progreso de Capturas y Mensajes ---------- */
+.progress-bar {
+    width: 100%;
+    height: 0.75rem;
+    background-color: #e2e8f0;
+    border-radius: 9999px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    display: block;
+    height: 100%;
+    min-height: 0.75rem;
+    background-color: #10b981;
+    border-radius: 9999px;
+    transition: width 0.3s ease, background-color 0.3s ease;
+}
+.progress-fill.alerta { background-color: #f59e0b; }
+.progress-fill.peligro { background-color: #ef4444; }
+
 /* Scrollbar limpio */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: #e2e8f0; }

@@ -2426,7 +2426,7 @@ document.addEventListener('DOMContentLoaded', function() {
             },
             {
                 clave: 'embarcaciones_mar',
-                titulo: 'ACTIVAS EN EL MAR',
+                titulo: 'ACTIVAS',
                 icono: '🚤',
                 valor: stats.embarcaciones_mar ? stats.embarcaciones_mar.valor : 0,
                 unidad: stats.embarcaciones_mar ? stats.embarcaciones_mar.unidad : 'barcos',
