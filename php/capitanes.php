@@ -34,7 +34,6 @@ $sql = "
         c.apellido_p,
         c.apellido_m,
         c.telefono,
-        c.cartilla_vigente,
         c.vencimiento_cartilla,
         e.nombre AS embarcacion_nombre,
         e.estado AS embarcacion_estado
@@ -63,34 +62,27 @@ while ($fila = $resultado->fetch_assoc()) {
     // Matrícula generada basada en el ID (formato MAT-BC-XXXX)
     $matricula = 'MAT-BC-' . str_pad($fila['id'], 4, '0', STR_PAD_LEFT);
 
-    // Estado de la libreta de mar
-    $libretaVigente = (int)($fila['cartilla_vigente'] ?? 0);
+    // Estado de la libreta de mar - basado solo en vencimiento_cartilla
     $fechaVencimiento = $fila['vencimiento_cartilla'] ?? null;
     $hoy = new DateTime();
     $mesDesdeAhora = (new DateTime())->modify('+30 days');
 
-    if ($libretaVigente === 1 && !empty($fechaVencimiento)) {
+    if (!empty($fechaVencimiento)) {
         $fechaVenc = new DateTime($fechaVencimiento);
         $diasRestantes = $fechaVenc->diff($hoy)->days;
 
-        if ($diasRestantes <= 30) {
+        if ($diasRestantes <= 30 && $diasRestantes >= 0) {
             // A menos de un mes para vencer - amarillo con advertencia
             $libretaEstado = '⚠️ Por vencer (' . date('M Y', strtotime($fechaVencimiento)) . ')';
             $libretaClase = 'libreta-por-vencer';
-        } else {
-            // Vigente con más de un mes - verde con escudo
-            $libretaEstado = '🛡️ Vigente (' . date('M Y', strtotime($fechaVencimiento)) . ')';
-            $libretaClase = 'libreta-vigente';
-        }
-    } elseif (!empty($fechaVencimiento)) {
-        $fechaVenc = new DateTime($fechaVencimiento);
-        if ($fechaVenc < $hoy) {
+        } elseif ($diasRestantes < 0) {
             // Ya venció - rojo con tacha
             $libretaEstado = '❌ Vencida';
             $libretaClase = 'libreta-vencida';
         } else {
-            $libretaEstado = '⚠️ Por vencer (' . date('M Y', strtotime($fechaVencimiento)) . ')';
-            $libretaClase = 'libreta-por-vencer';
+            // Vigente con más de un mes - verde con escudo
+            $libretaEstado = '🛡️ Vigente (' . date('M Y', strtotime($fechaVencimiento)) . ')';
+            $libretaClase = 'libreta-vigente';
         }
     } else {
         $libretaEstado = '⚠️ Sin registro';

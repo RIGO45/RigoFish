@@ -147,7 +147,12 @@ document.addEventListener('DOMContentLoaded', function() {
             const porcentajeCaptura = Math.min(Math.round((pesoCaptura / 120) * 100), 100);
             const barraWidth = porcentajeCaptura + '%';
 
+            // Determinar si el cliente está inactivo
+            const clienteInactivo = cliente.estado === 0 || cliente.estado === '0';
+            const filaClase = clienteInactivo ? 'cliente-inactivo' : '';
+
             const fila = document.createElement('tr');
+            fila.className = filaClase;
             fila.innerHTML = `
                 <td>
                     <span class="cliente-nombre">${nombreCompleto}</span>
@@ -184,6 +189,10 @@ document.addEventListener('DOMContentLoaded', function() {
                             <span class="btn-icon">✏️</span>
                             Editar
                         </button>
+                        <button class="btn-eliminar" data-id="${cliente.id}">
+                            <span class="btn-icon">🗑️</span>
+                            Eliminar
+                        </button>
                     </div>
                 </td>
             `;
@@ -195,6 +204,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Agregar event listeners a los botones "Registrar Captura"
         agregarListenersRegistrarCaptura();
+
+        // Agregar event listeners a los botones "Eliminar"
+        agregarListenersEliminar();
     }
 
     // Botón de agregar cliente (placeholder)
@@ -293,6 +305,70 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // Función para agregar event listeners a los botones "Eliminar" después de renderizar clientes
+    function agregarListenersEliminar() {
+        const btnsEliminar = document.querySelectorAll('.btn-eliminar');
+        btnsEliminar.forEach(btn => {
+            btn.addEventListener('click', async function(e) {
+                e.stopPropagation();
+                const clienteId = this.getAttribute('data-id');
+
+                // Buscar el nombre del cliente para mostrarlo en la confirmación
+                let nombreCliente = 'este cliente';
+                if (typeof clientesData !== 'undefined' && clientesData && clientesData.length > 0) {
+                    const cliente = clientesData.find(c => c.id == clienteId);
+                    if (cliente) {
+                        nombreCliente = `${cliente.nombres || ''} ${cliente.apellido_p || ''}`.trim();
+                    }
+                }
+
+                // Confirmar eliminación
+                if (!confirm(`¿Estás seguro de que deseas eliminar al cliente "${nombreCliente}"?\n\nEsta acción no se puede deshacer.`)) {
+                    return;
+                }
+
+                // Deshabilitar botón temporalmente
+                btn.disabled = true;
+                btn.textContent = 'Eliminando...';
+
+                try {
+                    const respuesta = await fetch('php/eliminar_cliente.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            id: parseInt(clienteId)
+                        })
+                    });
+
+                    if (!respuesta.ok) {
+                        const textoError = await resp.text();
+                        alert(`Error del servidor (${respuesta.status}): ${textoError}`);
+                        btn.disabled = false;
+                        btn.textContent = 'Eliminar';
+                        return;
+                    }
+
+                    const datos = await respuesta.json();
+
+                    if (datos.exito) {
+                        alert('Cliente eliminado correctamente.');
+                        // Recargar lista de clientes
+                        cargarClientes();
+                    } else {
+                        alert(datos.mensaje || 'Error al eliminar el cliente.');
+                        btn.disabled = false;
+                        btn.textContent = 'Eliminar';
+                    }
+                } catch (error) {
+                    alert('Error de conexión con el servidor.');
+                    console.error(error);
+                    btn.disabled = false;
+                    btn.textContent = 'Eliminar';
+                }
+            });
+        });
+    }
+
     // Variable para almacenar el cliente pendiente para capturas
     let clienteIdParaCaptura = null;
 
@@ -318,6 +394,206 @@ document.addEventListener('DOMContentLoaded', function() {
                 cargarClimaMarino();
             });
         });
+    }
+
+    // Variable para almacenar la embarcación en edición
+    let embarcacionEdicion = null;
+
+    // Función para cargar todos los clientes en los dropdowns del modal
+    async function cargarClientesModalPasajeros() {
+        try {
+            const respuesta = await fetch('php/capturas_clientes.php', {
+                method: 'GET',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            const datos = await respuesta.json();
+
+            if (datos.exito && datos.clientes) {
+                const selects = [
+                    document.getElementById('modal-pasajero-1'),
+                    document.getElementById('modal-pasajero-2'),
+                    document.getElementById('modal-pasajero-3')
+                ];
+
+                selects.forEach(select => {
+                    // Guardar el valor actual antes de limpiar
+                    const valorActual = select.value;
+                    select.innerHTML = '<option value="">-- Ninguno --</option>';
+                    datos.clientes.forEach(c => {
+                        const option = document.createElement('option');
+                        option.value = c.id;
+                        option.textContent = `${c.nombre_completo}`;
+                        select.appendChild(option);
+                    });
+                    // Restaurar el valor si existe
+                    if (valorActual) {
+                        select.value = valorActual;
+                    }
+                });
+            }
+        } catch (error) {
+            console.error('Error cargando clientes para modal:', error);
+        }
+    }
+
+    // Función para abrir el modal de edición de pasajeros
+    function abrirModalPasajeros(embarcacion) {
+        embarcacionEdicion = embarcacion;
+
+        // Llenar el ID oculto
+        document.getElementById('modal-embarcacion-id').value = embarcacion.id;
+
+        // Llenar los dropdowns con los valores actuales
+        document.getElementById('modal-pasajero-1').value = embarcacion.id_pasajero || '';
+        document.getElementById('modal-pasajero-2').value = embarcacion.id_pasajero2 || '';
+        document.getElementById('modal-pasajero-3').value = embarcacion.id_pasajero3 || '';
+
+        // Limpiar mensajes
+        document.getElementById('mensaje-modal-pasajeros').style.display = 'none';
+        document.getElementById('mensaje-modal-pasajeros').textContent = '';
+
+        // Abrir el modal
+        const modal = document.getElementById('modal-pasajeros-embarcacion');
+        if (modal) {
+            modal.classList.add('active');
+        }
+    }
+
+    // Función para cerrar el modal
+    function cerrarModalPasajeros() {
+        const modal = document.getElementById('modal-pasajeros-embarcacion');
+        if (modal) {
+            modal.classList.remove('active');
+        }
+        embarcacionEdicion = null;
+    }
+
+    // Función para agregar event listeners a los botones "Editar Pasajeros"
+    function agregarListenersEditarPasajeros() {
+        const btns = document.querySelectorAll('.btn-editar-pasajeros');
+        btns.forEach(btn => {
+            btn.addEventListener('click', async function(e) {
+                e.stopPropagation();
+                const id = this.getAttribute('data-id');
+                const p1 = this.getAttribute('data-p1') || null;
+                const p2 = this.getAttribute('data-p2') || null;
+                const p3 = this.getAttribute('data-p3') || null;
+
+                // Cargar clientes en los dropdowns
+                await cargarClientesModalPasajeros();
+
+                // Abrir modal con los datos de la embarcación
+                abrirModalPasajeros({
+                    id: parseInt(id),
+                    id_pasajero: p1 ? parseInt(p1) : null,
+                    id_pasajero2: p2 ? parseInt(p2) : null,
+                    id_pasajero3: p3 ? parseInt(p3) : null
+                });
+            });
+        });
+    }
+
+    // Event listeners para el modal de pasajeros
+    const btnCerrarModal = document.getElementById('btn-cerrar-modal-pasajeros');
+    const btnCancelarModal = document.getElementById('btn-cancelar-modal-pasajeros');
+    const btnGuardarModal = document.getElementById('btn-guardar-modal-pasajeros');
+    const modalOverlay = document.getElementById('modal-pasajeros-embarcacion');
+
+    if (btnCerrarModal) {
+        btnCerrarModal.addEventListener('click', cerrarModalPasajeros);
+    }
+
+    if (btnCancelarModal) {
+        btnCancelarModal.addEventListener('click', cerrarModalPasajeros);
+    }
+
+    if (modalOverlay) {
+        // Cerrar al hacer clic fuera del modal
+        modalOverlay.addEventListener('click', function(e) {
+            if (e.target === modalOverlay) {
+                cerrarModalPasajeros();
+            }
+        });
+    }
+
+    if (btnGuardarModal) {
+        btnGuardarModal.addEventListener('click', async function(e) {
+            e.preventDefault();
+
+            if (!embarcacionEdicion) return;
+
+            const btn = this;
+            btn.disabled = true;
+            btn.textContent = 'Guardando...';
+
+            const mensaje = document.getElementById('mensaje-modal-pasajeros');
+            mensaje.style.display = 'none';
+            mensaje.className = 'mensaje-registro';
+
+            const idPasajero1 = document.getElementById('modal-pasajero-1').value;
+            const idPasajero2 = document.getElementById('modal-pasajero-2').value;
+            const idPasajero3 = document.getElementById('modal-pasajero-3').value;
+
+            // Verificar duplicados
+            const valores = [idPasajero1, idPasajero2, idPasajero3].filter(v => v !== '');
+            if (valores.length !== new Set(valores).size) {
+                mostrarMensajeModalPasajeros('No se puede asignar el mismo pasajero dos veces.', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Guardar Cambios';
+                return;
+            }
+
+            try {
+                const respuesta = await fetch('php/actualizar_pasajeros_embarcacion.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id: embarcacionEdicion.id,
+                        id_pasajero: idPasajero1 ? parseInt(idPasajero1) : null,
+                        id_pasajero2: idPasajero2 ? parseInt(idPasajero2) : null,
+                        id_pasajero3: idPasajero3 ? parseInt(idPasajero3) : null
+                    })
+                });
+
+                if (!respuesta.ok) {
+                    const textoError = await respuesta.text();
+                    mostrarMensajeModalPasajeros(`Error del servidor (${respuesta.status}): ${textoError}`, 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Guardar Cambios';
+                    return;
+                }
+
+                const datos = await respuesta.json();
+
+                if (datos.exito) {
+                    mostrarMensajeModalPasajeros('¡Pasajeros actualizados correctamente!', 'exito');
+                    // Resetear el botón antes de cerrar
+                    btn.disabled = false;
+                    btn.textContent = 'Guardar Cambios';
+                    setTimeout(() => {
+                        cerrarModalPasajeros();
+                        cargarEmbarcaciones();
+                    }, 800);
+                } else {
+                    mostrarMensajeModalPasajeros(datos.mensaje || 'Error al actualizar.', 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Guardar Cambios';
+                }
+            } catch (error) {
+                mostrarMensajeModalPasajeros('Error de conexión con el servidor.', 'error');
+                console.error(error);
+                btn.disabled = false;
+                btn.textContent = 'Guardar Cambios';
+            }
+        });
+    }
+
+    // Función para mostrar mensaje en el modal
+    function mostrarMensajeModalPasajeros(texto, tipo) {
+        const mensaje = document.getElementById('mensaje-modal-pasajeros');
+        mensaje.textContent = texto;
+        mensaje.className = `mensaje-registro ${tipo}`;
+        mensaje.style.display = 'block';
     }
 
     // Función para seleccionar un cliente específico en el dropdown de capturas
@@ -492,6 +768,10 @@ document.addEventListener('DOMContentLoaded', function() {
                             <option value="inactiva" ${estadoParaEnviar === 'inactiva' ? 'selected' : ''}>Inactivo</option>
                             <option value="mantenimiento" ${estadoParaEnviar === 'mantenimiento' ? 'selected' : ''}>Mantenimiento</option>
                         </select>
+                        <button class="btn-editar-pasajeros" data-id="${emb.id}" data-p1="${emb.id_pasajero || ''}" data-p2="${emb.id_pasajero2 || ''}" data-p3="${emb.id_pasajero3 || ''}">
+                            <span class="btn-icon">👥</span>
+                            Editar Pasajeros
+                        </button>
                     </div>
                 </div>
             `;
@@ -534,6 +814,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
         });
+
+        // Agregar event listeners a los botones "Editar Pasajeros"
+        agregarListenersEditarPasajeros();
     }
 
     // ==========================================

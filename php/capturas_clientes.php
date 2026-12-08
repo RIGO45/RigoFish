@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 // Incluir configuración de la base de datos
 require_once 'config.php';
 
-// Consulta para obtener pasajeros con su peso acumulado
+// Consulta para obtener pasajeros ACTIVOS con su peso acumulado
 $sql = "
     SELECT
         p.id,
@@ -37,6 +37,7 @@ $sql = "
         COALESCE(SUM(rp.peso_kg), 0) AS peso_acumulado
     FROM pasajero p
     LEFT JOIN resultado_pesca rp ON rp.id_pasajero = p.id
+    WHERE p.estado = 1
     GROUP BY p.id, p.nombres, p.apellido_p, p.apellido_m, p.telefono
     ORDER BY p.nombres ASC, p.apellido_p ASC
 ";
