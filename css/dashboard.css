@@ -212,7 +212,7 @@ body {
     display: flex;
     flex-direction: column;
     flex: 1;
-    height: 100%;
+    height: auto;
 }
 
 @keyframes fadeIn {
@@ -502,6 +502,23 @@ body {
     white-space: nowrap;
 }
 
+.especie-favorita-badge {
+    display: inline-block;
+    background-color: #f0fdf4;
+    color: #166534;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid #bbf7d0;
+    white-space: nowrap;
+}
+
+.especie-favorita-info {
+    display: flex;
+    align-items: center;
+}
+
 /* ---------- Capturas vs Límite ---------- */
 .captura-info {
     display: flex;
@@ -582,6 +599,27 @@ body {
 .btn-editar:hover {
     background-color: #e2e8f0;
     color: #374151;
+}
+
+.btn-secondary {
+    background-color: #64748b;
+    color: #ffffff;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.btn-secondary:hover {
+    background-color: #475569;
+    border-color: #334155;
 }
 
 .btn-registrar-captura {
@@ -692,6 +730,74 @@ body {
 .btn-editar-capitan:hover {
     background-color: #e2e8f0;
     color: #374151;
+}
+
+.btn-editar-grupo,
+.btn-eliminar-grupo {
+    background-color: #f3f4f6;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.btn-editar-grupo:hover {
+    background-color: #e2e8f0;
+    color: #374151;
+}
+
+.btn-eliminar-grupo {
+    background-color: #fecaca;
+    color: #991b1b;
+    border: 1px solid #ef4444;
+}
+
+.btn-eliminar-grupo:hover {
+    background-color: #ef4444;
+    color: #ffffff;
+    border-color: #dc2626;
+}
+
+.btn-editar-captura,
+.btn-eliminar-captura {
+    background-color: #f3f4f6;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.btn-editar-captura:hover {
+    background-color: #e2e8f0;
+    color: #374151;
+}
+
+.btn-eliminar-captura {
+    background-color: #fecaca;
+    color: #991b1b;
+    border: 1px solid #ef4444;
+}
+
+.btn-eliminar-captura:hover {
+    background-color: #ef4444;
+    color: #ffffff;
+    border-color: #dc2626;
 }
 
 /* ---------- Modal ---------- */
@@ -1543,8 +1649,8 @@ option:disabled {
     border: 1px solid #f1f5f9;
     margin: 0 32px 24px;
     max-width: calc(100vw - 320px);
-    overflow: hidden;
-    min-height: 380px;
+    flex-shrink: 0;    
+    overflow: visible;   
 }
 
 .capture-form {

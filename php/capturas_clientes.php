@@ -34,11 +34,14 @@ $sql = "
         p.apellido_p,
         p.apellido_m,
         p.telefono,
+        p.id_especie_favorita,
+        esp_fav.nombre AS especie_favorita_nombre,
         COALESCE(SUM(rp.peso_kg), 0) AS peso_acumulado
     FROM pasajero p
+    LEFT JOIN especie esp_fav ON esp_fav.id = p.id_especie_favorita
     LEFT JOIN resultado_pesca rp ON rp.id_pasajero = p.id
     WHERE p.estado = 1
-    GROUP BY p.id, p.nombres, p.apellido_p, p.apellido_m, p.telefono
+    GROUP BY p.id, p.nombres, p.apellido_p, p.apellido_m, p.telefono, p.id_especie_favorita, esp_fav.nombre
     ORDER BY p.nombres ASC, p.apellido_p ASC
 ";
 
@@ -56,11 +59,12 @@ if (!$resultado) {
 
 $clientes = [];
 while ($fila = $resultado->fetch_assoc()) {
-    $nombreCompleto = trim($fila['nombres'] . ' ' . $fila['apellido_p'] . ' ' . $fila['apellido_m']);
     $clientes[] = [
         'id' => $fila['id'],
-        'nombre_completo' => $nombreCompleto,
+        'nombre_completo' => trim($fila['nombres'] . ' ' . $fila['apellido_p'] . ' ' . $fila['apellido_m']),
         'telefono' => $fila['telefono'] ?? '-',
+        'id_especie_favorita' => !empty($fila['id_especie_favorita']) ? (int)$fila['id_especie_favorita'] : null,
+        'especie_favorita_nombre' => !empty($fila['especie_favorita_nombre']) ? $fila['especie_favorita_nombre'] : 'Sin especificar',
         'peso_acumulado' => (float) $fila['peso_acumulado']
     ];
 }

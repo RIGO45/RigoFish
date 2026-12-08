@@ -71,6 +71,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     seleccionarClienteParaCaptura(clienteIdParaCaptura);
                 }
                 cargarClimaMarino();
+            } else if (viewName === 'grupos') {
+                cambiarVista('view-grupos', 'Gestión de Grupos', 'Control de grupos de huéspedes, fechas de llegada y salida');
+                cargarGrupos();
+                await inicializarFormularioGrupo();
+                cargarClimaMarino();
             } else {
                 // Para las demás vistas (capitanes, capturas) por ahora solo cambiamos el título
                 const titulos = {
@@ -135,7 +140,7 @@ document.addEventListener('DOMContentLoaded', function() {
         tbody.innerHTML = '';
 
         if (!clientes || clientes.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b;">No se encontraron clientes registrados.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b;">No se encontraron clientes registrados.</td></tr>';
             return;
         }
 
@@ -171,6 +176,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div class="embarcacion-info">
                         <span class="embarcacion-nombre">${embarcacion}</span>
                         ${embarcacionMatricula ? `<span class="embarcacion-matricula">${embarcacionMatricula}</span>` : ''}
+                    </div>
+                </td>
+                <td>
+                    <div class="especie-favorita-info">
+                        <span class="especie-favorita-badge">${escapeHtml(cliente.especie_favorita_nombre || 'Sin especificar')}</span>
                     </div>
                 </td>
                 <td>
@@ -262,6 +272,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 : '1';
         }
 
+        // Llenar el campo especie favorita
+        const selectEspecieFav = document.getElementById('reg-especie-favorita');
+        if (selectEspecieFav) {
+            selectEspecieFav.value = cliente.id_especie_favorita
+                ? cliente.id_especie_favorita.toString()
+                : '';
+        }
+
         // Cambiar el botón de "Registrar" a "Actualizar"
         const btnRegistrar = document.getElementById('btn-registrar-cliente');
         if (btnRegistrar) {
@@ -286,6 +304,12 @@ document.addEventListener('DOMContentLoaded', function() {
             btnRegistrar.textContent = 'Registrar Cliente';
             btnRegistrar.classList.remove('btn-secondary');
             btnRegistrar.classList.add('btn-primary');
+        }
+
+        // Limpiar el campo especie favorita
+        const selectEspecieFav = document.getElementById('reg-especie-favorita');
+        if (selectEspecieFav) {
+            selectEspecieFav.value = '';
         }
     }
 
@@ -1207,6 +1231,375 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // ==========================================
+    // GRUPOS
+    // ==========================================
+
+    // Variable global para almacenar datos de grupos
+    let gruposData = [];
+
+    // Variables para rastrear modo editar grupo
+    let modoEditarGrupo = false;
+    let idGrupoEditar = null;
+
+    // Función para cargar grupos desde la API REST
+    async function cargarGrupos() {
+        const tbody = document.getElementById('tbody-grupos');
+        const badge = document.getElementById('badge-grupos');
+
+        // Mostrar estado de carga
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b;">Cargando grupos...</td></tr>';
+        const mensaje = document.getElementById('mensaje-grupos');
+        if (mensaje) mensaje.style.display = 'none';
+
+        try {
+            const respuesta = await fetch('php/grupos.php', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const datos = await respuesta.json();
+
+            if (datos.exito) {
+                renderizarGrupos(datos.grupos);
+                gruposData = datos.grupos;
+                if (badge) badge.textContent = datos.total;
+            } else {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#991b1b;">Error: ' + (datos.mensaje || 'No se pudieron cargar los grupos') + '</td></tr>';
+                if (mensaje) {
+                    mensaje.textContent = 'Error: ' + (datos.mensaje || 'No se pudieron cargar los grupos');
+                    mensaje.className = 'mensaje-tabla error';
+                    mensaje.style.display = 'block';
+                }
+            }
+        } catch (error) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#991b1b;">Error de conexión con el servidor.</td></tr>';
+            if (mensaje) {
+                mensaje.textContent = 'Error de conexión con el servidor.';
+                mensaje.className = 'mensaje-tabla error';
+                mensaje.style.display = 'block';
+            }
+            console.error(error);
+        }
+    }
+
+    // Función para renderizar la lista de grupos en la tabla
+    function renderizarGrupos(grupos) {
+        const tbody = document.getElementById('tbody-grupos');
+        tbody.innerHTML = '';
+
+        if (!grupos || grupos.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b;">No se encontraron grupos registrados.</td></tr>';
+            return;
+        }
+
+        grupos.forEach(grupo => {
+            const fechaLlegada = grupo.fecha_llegada ? grupo.fecha_llegada : '-';
+            const fechaIda = grupo.fecha_ida ? grupo.fecha_ida : '-';
+            const pasajerosAsignados = grupo.pasajeros_asignados || 0;
+
+            const fila = document.createElement('tr');
+            fila.innerHTML = `
+                <td>
+                    <span class="grupo-id">#${grupo.id}</span>
+                </td>
+                <td>
+                    <span class="grupo-cantidad">${grupo.cantidad} personas</span>
+                </td>
+                <td>
+                    <span class="grupo-fecha">${escapeHtml(fechaLlegada)}</span>
+                </td>
+                <td>
+                    <span class="grupo-fecha">${escapeHtml(fechaIda)}</span>
+                </td>
+                <td>
+                    <span class="grupo-pasajeros">${pasajerosAsignados}</span>
+                </td>
+                <td>
+                    <div class="acciones">
+                        <button class="btn-editar-grupo" data-id="${grupo.id}">
+                            <span class="btn-icon">✏️</span>
+                            Editar
+                        </button>
+                        <button class="btn-eliminar-grupo" data-id="${grupo.id}">
+                            <span class="btn-icon">🗑️</span>
+                            Eliminar
+                        </button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(fila);
+        });
+
+        // Agregar event listeners a los botones "Editar" y "Eliminar"
+        agregarListenersEditarGrupo();
+        agregarListenersEliminarGrupo();
+    }
+
+    // Función para agregar event listeners a los botones "Editar Grupo"
+    function agregarListenersEditarGrupo() {
+        const btns = document.querySelectorAll('.btn-editar-grupo');
+        btns.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const id = this.getAttribute('data-id');
+
+                if (typeof gruposData !== 'undefined' && gruposData && gruposData.length > 0) {
+                    const grupo = gruposData.find(g => g.id == id);
+                    if (grupo) {
+                        modoEditarGrupoActivar(grupo);
+                    }
+                }
+            });
+        });
+    }
+
+    // Función para agregar event listeners a los botones "Eliminar Grupo"
+    function agregarListenersEliminarGrupo() {
+        const btns = document.querySelectorAll('.btn-eliminar-grupo');
+        btns.forEach(btn => {
+            btn.addEventListener('click', async function(e) {
+                e.stopPropagation();
+                const id = this.getAttribute('data-id');
+                const idNum = parseInt(id);
+
+                // Validar que el ID sea un número válido
+                if (!idNum || idNum <= 0) {
+                    console.error('ID de grupo inválido:', id);
+                    alert('ID de grupo inválido. Intente recargar la página.');
+                    return;
+                }
+
+                console.log('Eliminando grupo ID:', idNum);
+
+                let infoGrupo = 'este grupo';
+                if (typeof gruposData !== 'undefined' && gruposData && gruposData.length > 0) {
+                    const grupo = gruposData.find(g => g.id == idNum);
+                    if (grupo) {
+                        infoGrupo = `Grupo #${grupo.id} (${grupo.cantidad} personas, ${grupo.fecha_llegada} → ${grupo.fecha_ida})`;
+                    }
+                }
+
+                if (!confirm(`¿Estás seguro de que deseas eliminar ${infoGrupo}?\n\nEsta acción no se puede deshacer.`)) {
+                    return;
+                }
+
+                btn.disabled = true;
+                btn.textContent = 'Eliminando...';
+
+                try {
+                    const respuesta = await fetch('php/eliminar_grupo.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            id: idNum
+                        })
+                    });
+
+                    console.log('Respuesta servidor:', respuesta.status, respuesta.statusText);
+
+                    if (!respuesta.ok) {
+                        const textoError = await respuesta.text();
+                        console.error('Error servidor:', textoError);
+                        alert(`Error del servidor (${respuesta.status}): ${textoError}`);
+                        btn.disabled = false;
+                        btn.textContent = 'Eliminar';
+                        return;
+                    }
+
+                    const datos = await respuesta.json();
+                    console.log('Datos respuesta:', datos);
+
+                    if (datos.exito) {
+                        alert('Grupo eliminado correctamente.');
+                        cargarGrupos();
+                    } else {
+                        alert(datos.mensaje || 'Error al eliminar el grupo.');
+                        btn.disabled = false;
+                        btn.textContent = 'Eliminar';
+                    }
+                } catch (error) {
+                    console.error('Error de conexión:', error);
+                    alert('Error de conexión con el servidor. Revise la consola (F12) para más detalles.');
+                    btn.disabled = false;
+                    btn.textContent = 'Eliminar';
+                }
+            });
+        });
+    }
+
+    // Función para poner el formulario de grupo en modo editar
+    function modoEditarGrupoActivar(grupo) {
+        modoEditarGrupo = true;
+        idGrupoEditar = grupo.id;
+
+        document.getElementById('grupo-cantidad').value = grupo.cantidad || '';
+        document.getElementById('grupo-fecha-llegada').value = grupo.fecha_llegada || '';
+        document.getElementById('grupo-fecha-ida').value = grupo.fecha_ida || '';
+
+        const btnRegistrar = document.getElementById('btn-registrar-grupo');
+        if (btnRegistrar) {
+            btnRegistrar.textContent = 'Actualizar Grupo';
+            btnRegistrar.classList.remove('btn-primary');
+            btnRegistrar.classList.add('btn-secondary');
+        }
+
+        const form = document.querySelector('.capture-form');
+        if (form) form.style.display = 'block';
+        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // Función para poner el formulario de grupo en modo crear
+    function modoCrearGrupoActivar() {
+        modoEditarGrupo = false;
+        idGrupoEditar = null;
+
+        document.getElementById('grupo-cantidad').value = '';
+        document.getElementById('grupo-fecha-llegada').value = '';
+        document.getElementById('grupo-fecha-ida').value = '';
+
+        const btnRegistrar = document.getElementById('btn-registrar-grupo');
+        if (btnRegistrar) {
+            btnRegistrar.textContent = 'Registrar Grupo';
+            btnRegistrar.classList.remove('btn-secondary');
+            btnRegistrar.classList.add('btn-primary');
+        }
+
+        document.getElementById('mensaje-registro-grupo').style.display = 'none';
+    }
+
+    // ==========================================
+    // FORMULARIO DE REGISTRO DE GRUPO
+    // ==========================================
+
+    // Función para inicializar el formulario de grupo
+    async function inicializarFormularioGrupo() {
+        const btnRegistrar = document.getElementById('btn-registrar-grupo');
+        const btnLimpiar = document.getElementById('btn-limpiar-grupo');
+
+        if (!btnRegistrar) return;
+
+        // CLONAR botones para eliminar event listeners previos
+        const btnRegistrarNuevo = btnRegistrar.cloneNode(true);
+        btnRegistrar.parentNode.replaceChild(btnRegistrarNuevo, btnRegistrar);
+        const btnLimpiarNuevo = btnLimpiar.cloneNode(true);
+        btnLimpiar.parentNode.replaceChild(btnLimpiarNuevo, btnLimpiar);
+
+        // Bandera para prevenir envíos múltiples
+        let enviando = false;
+
+        // Establecer fechas por defecto (hoy y mañana)
+        const hoy = new Date().toISOString().split('T')[0];
+        const manana = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+        const inputFechaLlegada = document.getElementById('grupo-fecha-llegada');
+        const inputFechaIda = document.getElementById('grupo-fecha-ida');
+        if (inputFechaLlegada && !inputFechaLlegada.value) inputFechaLlegada.value = hoy;
+        if (inputFechaIda && !inputFechaIda.value) inputFechaIda.value = manana;
+
+        // Botón registrar grupo
+        btnRegistrarNuevo.addEventListener('click', async function(e) {
+            e.preventDefault();
+
+            if (enviando) return;
+
+            const mensaje = document.getElementById('mensaje-registro-grupo');
+            mensaje.style.display = 'none';
+            mensaje.className = 'mensaje-registro';
+
+            const cantidad = document.getElementById('grupo-cantidad').value.trim();
+            const fechaLlegada = document.getElementById('grupo-fecha-llegada').value;
+            const fechaIda = document.getElementById('grupo-fecha-ida').value;
+
+            if (!cantidad || parseInt(cantidad) <= 0) {
+                mostrarMensajeRegistroGrupo('Ingrese una cantidad válida mayor a 0.', 'error');
+                return;
+            }
+
+            if (!fechaLlegada) {
+                mostrarMensajeRegistroGrupo('La fecha de llegada es requerida.', 'error');
+                return;
+            }
+
+            if (!fechaIda) {
+                mostrarMensajeRegistroGrupo('La fecha de ida es requerida.', 'error');
+                return;
+            }
+
+            if (fechaIda < fechaLlegada) {
+                mostrarMensajeRegistroGrupo('La fecha de ida no puede ser anterior a la fecha de llegada.', 'error');
+                return;
+            }
+
+            enviando = true;
+            btnRegistrarNuevo.disabled = true;
+            btnRegistrarNuevo.textContent = modoEditarGrupo ? 'Actualizando...' : 'Registrando...';
+
+            try {
+                const esEditar = modoEditarGrupo && idGrupoEditar;
+                const url = esEditar ? 'php/editar_grupo.php' : 'php/crear_grupo.php';
+
+                const body = esEditar
+                    ? {
+                        id: idGrupoEditar,
+                        cantidad: parseInt(cantidad),
+                        fecha_llegada: fechaLlegada,
+                        fecha_ida: fechaIda
+                    }
+                    : {
+                        cantidad: parseInt(cantidad),
+                        fecha_llegada: fechaLlegada,
+                        fecha_ida: fechaIda
+                    };
+
+                const resp = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+
+                if (!resp.ok) {
+                    const textoError = await resp.text();
+                    mostrarMensajeRegistroGrupo(`Error del servidor (${resp.status}): ${textoError}`, 'error');
+                    return;
+                }
+
+                const datos = await resp.json();
+
+                if (datos.exito) {
+                    const msgExito = esEditar ? '¡Grupo actualizado correctamente!' : '¡Grupo registrado correctamente!';
+                    mostrarMensajeRegistroGrupo(msgExito, 'exito');
+                    modoCrearGrupoActivar();
+                    cargarGrupos();
+                } else {
+                    mostrarMensajeRegistroGrupo(datos.mensaje || 'Error al guardar el grupo.', 'error');
+                }
+            } catch (error) {
+                mostrarMensajeRegistroGrupo('Error de conexión con el servidor.', 'error');
+                console.error(error);
+            } finally {
+                enviando = false;
+                btnRegistrarNuevo.disabled = false;
+                btnRegistrarNuevo.textContent = modoEditarGrupo ? 'Actualizar Grupo' : 'Registrar Grupo';
+            }
+        });
+
+        // Botón limpiar grupo
+        btnLimpiarNuevo.addEventListener('click', function(e) {
+            e.preventDefault();
+            modoCrearGrupoActivar();
+        });
+    }
+
+    // Función para mostrar mensaje de registro de grupo
+    function mostrarMensajeRegistroGrupo(texto, tipo) {
+        const mensaje = document.getElementById('mensaje-registro-grupo');
+        mensaje.textContent = texto;
+        mensaje.className = `mensaje-registro ${tipo}`;
+        mensaje.style.display = 'block';
+    }
+
+    // ==========================================
     // CAPTURAS
     // ==========================================
 
@@ -1216,7 +1609,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const badge = document.getElementById('badge-capturas');
 
         // Mostrar estado de carga
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b;">Cargando capturas...</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b;">Cargando capturas...</td></tr>';
 
         try {
             const respuesta = await fetch('php/capturas.php', {
@@ -1230,13 +1623,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (datos.exito) {
                 renderizarCapturas(datos.capturas);
+                // Guardar datos en variable global para usar en editar
+                capturasData = datos.capturas;
                 // Actualizar el badge con el total real
                 if (badge) badge.textContent = datos.total;
             } else {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#991b1b;">Error: ' + (datos.mensaje || 'No se pudieron cargar las capturas') + '</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#991b1b;">Error: ' + (datos.mensaje || 'No se pudieron cargar las capturas') + '</td></tr>';
             }
         } catch (error) {
-            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#991b1b;">Error de conexión con el servidor.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#991b1b;">Error de conexión con el servidor.</td></tr>';
             console.error(error);
         }
     }
@@ -1247,7 +1642,7 @@ document.addEventListener('DOMContentLoaded', function() {
         tbody.innerHTML = '';
 
         if (!capturas || capturas.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b;">No se encontraron capturas registradas.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b;">No se encontraron capturas registradas.</td></tr>';
             return;
         }
 
@@ -1279,9 +1674,219 @@ document.addEventListener('DOMContentLoaded', function() {
                 <td>
                     <span class="cantidad-captura">${escapeHtml(cantidad)}</span>
                 </td>
+                <td>
+                    <div class="acciones">
+                        <button class="btn-editar-captura" data-id="${cap.id}">
+                            <span class="btn-icon">✏️</span>
+                            Editar
+                        </button>
+                        <button class="btn-eliminar-captura" data-id="${cap.id}">
+                            <span class="btn-icon">🗑️</span>
+                            Eliminar
+                        </button>
+                    </div>
+                </td>
             `;
             tbody.appendChild(fila);
         });
+
+        // Agregar event listeners a los botones "Editar" y "Eliminar" después de renderizar
+        agregarListenersEditarCaptura();
+        agregarListenersEliminarCaptura();
+    }
+
+    // Función para agregar event listeners a los botones "Editar Captura"
+    function agregarListenersEditarCaptura() {
+        const btns = document.querySelectorAll('.btn-editar-captura');
+        btns.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const id = this.getAttribute('data-id');
+
+                // Buscar la captura en los datos cargados
+                if (typeof capturasData !== 'undefined' && capturasData && capturasData.length > 0) {
+                    const captura = capturasData.find(c => c.id == id);
+                    if (captura) {
+                        modoEditarCapturaActivar(captura);
+                    }
+                }
+            });
+        });
+    }
+
+    // Función para agregar event listeners a los botones "Eliminar Captura"
+    function agregarListenersEliminarCaptura() {
+        const btns = document.querySelectorAll('.btn-eliminar-captura');
+        btns.forEach(btn => {
+            btn.addEventListener('click', async function(e) {
+                e.stopPropagation();
+                const id = this.getAttribute('data-id');
+
+                // Buscar datos de la captura para mostrar en la confirmación
+                let infoCaptura = 'esta captura';
+                if (typeof capturasData !== 'undefined' && capturasData && capturasData.length > 0) {
+                    const captura = capturasData.find(c => c.id == id);
+                    if (captura) {
+                        infoCaptura = `${captura.especie_nombre || 'captura'} - ${captura.pasajero_nombre_completo || 'sin pasajero'} (${captura.fecha || 'sin fecha'})`;
+                    }
+                }
+
+                // Confirmar eliminación
+                if (!confirm(`¿Estás seguro de que deseas eliminar la captura "${infoCaptura}"?\n\nEsta acción no se puede deshacer.`)) {
+                    return;
+                }
+
+                // Deshabilitar botón temporalmente
+                btn.disabled = true;
+                btn.textContent = 'Eliminando...';
+
+                try {
+                    const respuesta = await fetch('php/eliminar_captura.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            id: parseInt(id)
+                        })
+                    });
+
+                    if (!respuesta.ok) {
+                        const textoError = await respuesta.text();
+                        alert(`Error del servidor (${respuesta.status}): ${textoError}`);
+                        btn.disabled = false;
+                        btn.textContent = 'Eliminar';
+                        return;
+                    }
+
+                    const datos = await respuesta.json();
+
+                    if (datos.exito) {
+                        alert('Captura eliminada correctamente.');
+                        // Recargar lista de capturas
+                        cargarCapturas();
+                    } else {
+                        alert(datos.mensaje || 'Error al eliminar la captura.');
+                        btn.disabled = false;
+                        btn.textContent = 'Eliminar';
+                    }
+                } catch (error) {
+                    alert('Error de conexión con el servidor.');
+                    console.error(error);
+                    btn.disabled = false;
+                    btn.textContent = 'Eliminar';
+                }
+            });
+        });
+    }
+
+    // Función para poner el formulario de captura en modo editar
+    function modoEditarCapturaActivar(captura) {
+        modoEditarCaptura = true;
+        idCapturaEditar = captura.id;
+
+        // Llenar el formulario con los datos de la captura
+        const selectCliente = document.getElementById('select-cliente-captura');
+        const selectEspecie = document.getElementById('select-especie-captura');
+        const inputPeso = document.getElementById('input-peso-captura');
+        const inputCantidad = document.getElementById('input-cantidad-captura');
+        const inputFecha = document.getElementById('input-fecha-captura');
+
+        // Seleccionar cliente
+        if (selectCliente && captura.id_pasajero) {
+            selectCliente.value = captura.id_pasajero;
+            // Disparar change para cargar info del cliente y acumulado
+            selectCliente.dispatchEvent(new Event('change'));
+        }
+
+        // Si el cliente no está en el dropdown (por ejemplo, está inactivo),
+        // crear un objeto mínimo para permitir editar los demás campos
+        if (!clienteSeleccionado && captura.id_pasajero) {
+            clienteSeleccionado = {
+                id: captura.id_pasajero,
+                nombres: captura.pasajero_nombres || '',
+                apellido_p: captura.pasajero_apellido_p || '',
+                apellido_m: captura.pasajero_apellido_m || '',
+                telefono: '-',
+                peso_acumulado: 0
+            };
+            const hint = document.getElementById('cliente-info');
+            const pesoAcumSpan = document.getElementById('calculo-acumulado');
+            if (hint) {
+                hint.textContent = `Tel: - · Acumulado: 0 kg`;
+                hint.style.color = '#64748b';
+            }
+            if (pesoAcumSpan) {
+                pesoAcumSpan.textContent = '0 kg';
+                pesoAcumSpan.style.color = '#0f172a';
+            }
+        }
+
+        // Seleccionar especie
+        if (selectEspecie && captura.id_especie) {
+            selectEspecie.value = captura.id_especie;
+        }
+
+        // Llenar peso, cantidad y fecha
+        if (inputPeso) inputPeso.value = captura.peso_kg || '';
+        if (inputCantidad) inputCantidad.value = captura.pescado_cantidad || 1;
+        if (inputFecha && captura.fecha) inputFecha.value = captura.fecha;
+
+        // Cambiar el botón de "Registrar" a "Actualizar"
+        const btnRegistrar = document.getElementById('btn-registrar-captura');
+        if (btnRegistrar) {
+            btnRegistrar.textContent = 'Actualizar Captura';
+            btnRegistrar.classList.remove('btn-primary');
+            btnRegistrar.classList.add('btn-secondary');
+        }
+
+        // Mostrar el formulario (asegurar que esté visible)
+        const form = document.querySelector('.capture-form');
+        if (form) form.style.display = 'block';
+
+        // Hacer scroll al formulario
+        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // Función para poner el formulario de captura en modo crear
+    function modoCrearCapturaActivar() {
+        modoEditarCaptura = false;
+        idCapturaEditar = null;
+        clienteSeleccionado = null;
+
+        // Limpiar formulario
+        const selectCliente = document.getElementById('select-cliente-captura');
+        const selectEspecie = document.getElementById('select-especie-captura');
+        const inputPeso = document.getElementById('input-peso-captura');
+        const inputCantidad = document.getElementById('input-cantidad-captura');
+        const inputFecha = document.getElementById('input-fecha-captura');
+
+        if (selectCliente) selectCliente.value = '';
+        if (selectEspecie) selectEspecie.value = '';
+        if (inputPeso) inputPeso.value = '';
+        if (inputCantidad) inputCantidad.value = '1';
+        if (inputFecha) {
+            const hoy = new Date().toISOString().split('T')[0];
+            inputFecha.value = hoy;
+        }
+
+        const hint = document.getElementById('cliente-info');
+        if (hint) hint.textContent = '';
+
+        // Restablecer el botón
+        const btnRegistrar = document.getElementById('btn-registrar-captura');
+        if (btnRegistrar) {
+            btnRegistrar.textContent = 'Registrar Captura';
+            btnRegistrar.classList.remove('btn-secondary');
+            btnRegistrar.classList.add('btn-primary');
+        }
+
+        // Restablecer cálculo
+        document.getElementById('calculo-acumulado').textContent = '0 kg';
+        document.getElementById('calculo-nueva').textContent = '0.0 kg';
+        document.getElementById('calculo-total').textContent = '0 kg';
+        document.getElementById('calculo-porcentaje').textContent = '0%';
+        document.getElementById('progress-fill').style.width = '0%';
+        document.getElementById('progress-fill').className = 'progress-fill';
+        document.getElementById('mensaje-registro').style.display = 'none';
     }
 
     // ==========================================
@@ -1289,8 +1894,13 @@ document.addEventListener('DOMContentLoaded', function() {
     // ==========================================
 
     let especiesData = [];
+    let capturasData = [];
     let clienteSeleccionado = null;
     const LIMITE_HOTEL = 120; // kg
+
+    // Variables para rastrear modo editar captura
+    let modoEditarCaptura = false;
+    let idCapturaEditar = null;
 
     // Función para inicializar el formulario de captura
     async function inicializarFormularioCaptura() {
@@ -1427,19 +2037,34 @@ document.addEventListener('DOMContentLoaded', function() {
             // Deshabilitar botón y marcar como enviando
             enviando = true;
             btnRegistrarNuevo.disabled = true;
-            btnRegistrarNuevo.textContent = 'Registrando...';
+            btnRegistrarNuevo.textContent = modoEditarCaptura ? 'Actualizando...' : 'Registrando...';
 
             try {
-                const resp = await fetch('php/registrar_captura.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
+                // Determinar endpoint según modo (crear o editar)
+                const esEditar = modoEditarCaptura && idCapturaEditar;
+                const url = esEditar ? 'php/editar_captura.php' : 'php/registrar_captura.php';
+
+                const body = esEditar
+                    ? {
+                        id: idCapturaEditar,
                         id_pasajero: clienteSeleccionado.id,
                         id_especie: parseInt(idEspecie),
                         peso_kg: peso,
                         cantidad: cantidad,
                         fecha: fecha
-                    })
+                    }
+                    : {
+                        id_pasajero: clienteSeleccionado.id,
+                        id_especie: parseInt(idEspecie),
+                        peso_kg: peso,
+                        cantidad: cantidad,
+                        fecha: fecha
+                    };
+
+                const resp = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
                 });
 
                 if (!resp.ok) {
@@ -1452,25 +2077,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 const datos = await resp.json();
 
                 if (datos.exito) {
-                    mostrarMensajeRegistro('¡Captura registrada correctamente!', 'exito');
-                    // Limpiar formulario
-                    selectCliente.value = '';
-                    selectEspecie.value = '';
-                    inputPeso.value = '';
-                    inputCantidad.value = '1';
-                    clienteSeleccionado = null;
-                    document.getElementById('cliente-info').textContent = '';
-                    document.getElementById('calculo-acumulado').textContent = '0 kg';
-                    document.getElementById('calculo-nueva').textContent = '0.0 kg';
-                    document.getElementById('calculo-total').textContent = '0 kg';
-                    document.getElementById('calculo-porcentaje').textContent = '0%';
-                    document.getElementById('progress-fill').style.width = '0%';
-                    document.getElementById('progress-fill').className = 'progress-fill';
+                    const msgExito = esEditar ? '¡Captura actualizada correctamente!' : '¡Captura registrada correctamente!';
+                    mostrarMensajeRegistro(msgExito, 'exito');
+                    // Resetear modo y limpiar formulario
+                    modoCrearCapturaActivar();
 
                     // Recargar capturas
                     cargarCapturas();
                 } else {
-                    mostrarMensajeRegistro(datos.mensaje || 'Error al registrar.', 'error');
+                    mostrarMensajeRegistro(datos.mensaje || 'Error al guardar la captura.', 'error');
                 }
             } catch (error) {
                 mostrarMensajeRegistro('Error de conexión con el servidor. Verifique que Apache y PHP estén ejecutándose.', 'error');
@@ -1479,26 +2094,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Re-habilitar botón y limpiar bandera
                 enviando = false;
                 btnRegistrarNuevo.disabled = false;
-                btnRegistrarNuevo.textContent = 'Registrar Captura';
+                btnRegistrarNuevo.textContent = modoEditarCaptura ? 'Actualizar Captura' : 'Registrar Captura';
             }
         });
 
         // Botón limpiar
         btnLimpiarNuevo.addEventListener('click', function(e) {
             e.preventDefault();
-            selectCliente.value = '';
-            selectEspecie.value = '';
-            inputPeso.value = '';
-            inputCantidad.value = '1';
-            clienteSeleccionado = null;
-            document.getElementById('cliente-info').textContent = '';
-            document.getElementById('calculo-acumulado').textContent = '0 kg';
-            document.getElementById('calculo-nueva').textContent = '0.0 kg';
-            document.getElementById('calculo-total').textContent = '0 kg';
-            document.getElementById('calculo-porcentaje').textContent = '0%';
-            document.getElementById('progress-fill').style.width = '0%';
-            document.getElementById('progress-fill').className = 'progress-fill';
-            document.getElementById('mensaje-registro').style.display = 'none';
+            modoCrearCapturaActivar();
         });
     }
 
@@ -1551,9 +2154,10 @@ document.addEventListener('DOMContentLoaded', function() {
     // ==========================================
 
     // Función para inicializar el formulario de clientes
-    function inicializarFormularioCliente() {
+    async function inicializarFormularioCliente() {
         const btnRegistrar = document.getElementById('btn-registrar-cliente');
         const btnLimpiar = document.getElementById('btn-limpiar-cliente');
+        const selectEspecieFav = document.getElementById('reg-especie-favorita');
 
         if (!btnRegistrar) return;
 
@@ -1565,6 +2169,28 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Bandera para prevenir envíos múltiples
         let enviando = false;
+
+        // Cargar especies para el dropdown de especie favorita
+        try {
+            const respEspecies = await fetch('php/especies.php', {
+                method: 'GET',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            const datosEspecies = await respEspecies.json();
+
+            if (datosEspecies.exito && selectEspecieFav) {
+                especiesData = datosEspecies.especies;
+                selectEspecieFav.innerHTML = '<option value="">-- Ninguna --</option>';
+                especiesData.forEach(e => {
+                    const option = document.createElement('option');
+                    option.value = e.id;
+                    option.textContent = e.nombre;
+                    selectEspecieFav.appendChild(option);
+                });
+            }
+        } catch (error) {
+            console.error('Error cargando especies para cliente:', error);
+        }
 
         btnRegistrarNuevo.addEventListener('click', async function(e) {
             e.preventDefault();
@@ -1581,6 +2207,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const telefono = document.getElementById('reg-telefono').value.trim();
             const idGrupo = document.getElementById('reg-id-grupo').value.trim();
             const estado = document.getElementById('reg-estado').value;
+            const idEspecieFavorita = document.getElementById('reg-especie-favorita').value;
 
             if (!nombres || !apellidoP) {
                 mostrarMensajeRegistroCliente('Nombres y apellido paterno son requeridos.', 'error');
@@ -1620,7 +2247,8 @@ document.addEventListener('DOMContentLoaded', function() {
                             apellido_m: apellidoM,
                             telefono: telefono,
                             id_grupo: parseInt(idGrupo),
-                            estado: parseInt(estado)
+                            estado: parseInt(estado),
+                            id_especie_favorita: idEspecieFavorita ? parseInt(idEspecieFavorita) : null
                         })
                     });
 
@@ -1661,7 +2289,8 @@ document.addEventListener('DOMContentLoaded', function() {
                             apellido_m: apellidoM,
                             telefono: telefono,
                             id_grupo: parseInt(idGrupo),
-                            estado: parseInt(estado)
+                            estado: parseInt(estado),
+                            id_especie_favorita: idEspecieFavorita ? parseInt(idEspecieFavorita) : null
                         })
                     });
 

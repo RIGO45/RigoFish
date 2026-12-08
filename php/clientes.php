@@ -37,6 +37,8 @@ $sql = "
         p.telefono,
         p.id_grupo,
         p.estado,
+        p.id_especie_favorita,
+        esp_fav.nombre AS especie_favorita_nombre,
         g.cantidad AS grupo_cantidad,
         g.fecha_llegada,
         g.fecha_ida,
@@ -44,6 +46,7 @@ $sql = "
         e.matricula AS embarcacion_matricula,
         COALESCE(rp_acumulado.peso_total, 0) AS captura_peso
     FROM pasajero p
+    LEFT JOIN especie esp_fav ON esp_fav.id = p.id_especie_favorita
     LEFT JOIN grupo g ON g.id = p.id_grupo
     LEFT JOIN embarcacion e ON e.id_pasajero = p.id OR e.id_pasajero2 = p.id OR e.id_pasajero3 = p.id
     LEFT JOIN (
@@ -97,7 +100,24 @@ while ($fila = $resultado->fetch_assoc()) {
     $fila['captura_peso'] = $fila['captura_peso'] ?? 0;
     $fila['captura_porcentaje'] = round(($fila['captura_peso'] / 120) * 100, 0);
 
-    $clientes[] = $fila;
+    $clientes[] = [
+        'id' => $fila['id'],
+        'nombres' => $fila['nombres'],
+        'apellido_p' => $fila['apellido_p'],
+        'apellido_m' => $fila['apellido_m'],
+        'nombre_completo' => trim($fila['nombres'] . ' ' . $fila['apellido_p'] . ' ' . $fila['apellido_m']),
+        'telefono' => $fila['telefono'] ?? '-',
+        'id_grupo' => $fila['id_grupo'],
+        'estado' => $fila['estado'],
+        'id_especie_favorita' => !empty($fila['id_especie_favorita']) ? (int)$fila['id_especie_favorita'] : null,
+        'especie_favorita_nombre' => !empty($fila['especie_favorita_nombre']) ? $fila['especie_favorita_nombre'] : 'Sin especificar',
+        'grupo_info' => $fila['grupo_info'],
+        'grupo_fechas' => $fila['grupo_fechas'],
+        'embarcacion_nombre' => $fila['embarcacion_nombre'],
+        'embarcacion_matricula' => $fila['embarcacion_matricula'],
+        'captura_peso' => (float)$fila['captura_peso'],
+        'captura_porcentaje' => $fila['captura_porcentaje']
+    ];
 }
 
 echo json_encode([

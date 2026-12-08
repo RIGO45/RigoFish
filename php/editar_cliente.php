@@ -36,6 +36,7 @@ $apellido_m = isset($datos['apellido_m']) ? trim($datos['apellido_m']) : '';
 $telefono = isset($datos['telefono']) ? trim($datos['telefono']) : '';
 $id_grupo = isset($datos['id_grupo']) && !empty($datos['id_grupo']) ? (int)$datos['id_grupo'] : null;
 $estado = isset($datos['estado']) ? (int)$datos['estado'] : 1;
+$id_especie_favorita = isset($datos['id_especie_favorita']) && !empty($datos['id_especie_favorita']) ? (int)$datos['id_especie_favorita'] : null;
 
 // Validar campos requeridos
 if ($id <= 0) {
@@ -125,8 +126,8 @@ if ($resultTel->num_rows > 0) {
 $stmtTel->close();
 
 // Actualizar el cliente
-$stmt = $conexion->prepare("UPDATE pasajero SET nombres = ?, apellido_p = ?, apellido_m = ?, telefono = ?, id_grupo = ?, estado = ? WHERE id = ?");
-$stmt->bind_param("ssssiii", $nombres, $apellido_p, $apellido_m, $telefono, $id_grupo, $estado, $id);
+$stmt = $conexion->prepare("UPDATE pasajero SET nombres = ?, apellido_p = ?, apellido_m = ?, telefono = ?, id_grupo = ?, estado = ?, id_especie_favorita = ? WHERE id = ?");
+$stmt->bind_param("ssssiiii", $nombres, $apellido_p, $apellido_m, $telefono, $id_grupo, $estado, $id_especie_favorita, $id);
 
 if ($stmt->execute()) {
     echo json_encode([

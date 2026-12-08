@@ -34,6 +34,7 @@ $apellido_p = isset($datos['apellido_p']) ? trim($datos['apellido_p']) : '';
 $apellido_m = isset($datos['apellido_m']) ? trim($datos['apellido_m']) : '';
 $telefono = isset($datos['telefono']) ? trim($datos['telefono']) : '';
 $id_grupo = isset($datos['id_grupo']) && !empty($datos['id_grupo']) ? (int)$datos['id_grupo'] : null;
+$id_especie_favorita = isset($datos['id_especie_favorita']) && !empty($datos['id_especie_favorita']) ? (int)$datos['id_especie_favorita'] : null;
 
 // Validar campos requeridos
 if (empty($nombres)) {
@@ -98,8 +99,8 @@ $stmtTel->close();
 $estado = isset($datos['estado']) && !empty($datos['estado']) ? (int)$datos['estado'] : 1;
 
 // Insertar el nuevo cliente (incluye estado, sin id_paquete porque no existe en la tabla pasajero)
-$stmt = $conexion->prepare("INSERT INTO pasajero (nombres, apellido_p, apellido_m, telefono, id_grupo, estado) VALUES (?, ?, ?, ?, ?, ?)");
-$stmt->bind_param("ssssii", $nombres, $apellido_p, $apellido_m, $telefono, $id_grupo, $estado);
+$stmt = $conexion->prepare("INSERT INTO pasajero (nombres, apellido_p, apellido_m, telefono, id_grupo, estado, id_especie_favorita) VALUES (?, ?, ?, ?, ?, ?, ?)");
+$stmt->bind_param("ssssiii", $nombres, $apellido_p, $apellido_m, $telefono, $id_grupo, $estado, $id_especie_favorita);
 
 if ($stmt->execute()) {
     $nuevoId = $stmt->insert_id;

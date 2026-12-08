@@ -52,6 +52,11 @@
                 <span class="nav-label">Capitanes</span>
                 <span class="nav-badge" id="badge-capitanes">0</span>
             </a>
+            <a href="#" class="nav-item" data-view="grupos">
+                <span class="nav-icon">👥</span>
+                <span class="nav-label">Grupos</span>
+                <span class="nav-badge" id="badge-grupos">0</span>
+            </a>
             <a href="#" class="nav-item" data-view="capturas">
                 <span class="nav-icon">⚖️</span>
                 <span class="nav-label">Control de Capturas</span>
@@ -169,6 +174,13 @@
                                 <option value="0">Inactivo</option>
                             </select>
                         </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Especie Favorita</label>
+                            <select class="form-select" id="reg-especie-favorita">
+                                <option value="">-- Ninguna --</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="form-actions">
@@ -198,10 +210,11 @@
                 <table class="data-table" id="tabla-clientes">
                     <thead>
                         <tr>
-                            <th style="width: 26%;">CLIENTE Y CONTACTO</th>
-                            <th style="width: 14%;">GRUPO</th>
-                            <th style="width: 20%;">EMBARCACIÓN ACTUAL</th>
-                            <th style="width: 26%;">CAPTURAS VS. LÍMITE (120 KG)</th>
+                            <th style="width: 22%;">CLIENTE Y CONTACTO</th>
+                            <th style="width: 12%;">GRUPO</th>
+                            <th style="width: 16%;">EMBARCACIÓN ACTUAL</th>
+                            <th style="width: 14%;">ESPECIE FAVORITA</th>
+                            <th style="width: 22%;">CAPTURAS VS. LÍMITE (120 KG)</th>
                             <th style="width: 14%;">ACCIONES</th>
                         </tr>
                     </thead>
@@ -251,6 +264,70 @@
                         <!-- Las filas se insertarán dinámicamente con JavaScript -->
                     </tbody>
                 </table>
+            </div>
+        </section>
+
+        <!-- Vista: Grupos (oculta por defecto) -->
+        <section id="view-grupos" class="view">
+            <div class="view-header">
+                <div>
+                    <h2 class="view-title">Gestión de Grupos</h2>
+                    <p class="view-subtitle">Control de grupos de huéspedes, fechas de llegada y salida</p>
+                </div>
+            </div>
+
+            <!-- Formulario de registro de grupo -->
+            <div class="capture-form-container">
+                <div class="capture-form">
+                    <h3 class="capture-form-title">Registrar Nuevo Grupo</h3>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Cantidad de Personas <span style="color:#dc2626;">*</span></label>
+                            <input type="number" class="form-input" id="grupo-cantidad" placeholder="Ej: 4" min="1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Fecha de Llegada <span style="color:#dc2626;">*</span></label>
+                            <input type="date" class="form-input" id="grupo-fecha-llegada" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Fecha de Ida <span style="color:#dc2626;">*</span></label>
+                            <input type="date" class="form-input" id="grupo-fecha-ida" required>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary" id="btn-registrar-grupo">
+                            <span class="btn-icon">👥</span>
+                            Registrar Grupo
+                        </button>
+                        <button class="btn btn-outline" id="btn-limpiar-grupo">
+                            Limpiar
+                        </button>
+                        <div id="mensaje-registro-grupo" class="mensaje-registro"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table" id="tabla-grupos">
+                    <thead>
+                        <tr>
+                            <th style="width: 12%;">ID</th>
+                            <th style="width: 20%;">CANTIDAD</th>
+                            <th style="width: 20%;">FECHA LLEGADA</th>
+                            <th style="width: 20%;">FECHA IDA</th>
+                            <th style="width: 20%;">PASAJEROS ASIGNADOS</th>
+                            <th style="width: 18%;">ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-grupos">
+                        <!-- Las filas se insertarán dinámicamente con JavaScript -->
+                    </tbody>
+                </table>
+                <div id="mensaje-grupos" class="mensaje-tabla"></div>
             </div>
         </section>
 
@@ -357,7 +434,7 @@
                                 <th style="width: 14%;">PESO (KG)</th>
                                 <th style="width: 20%;">EMBARCACIÓN</th>
                                 <th style="width: 20%;">PASAJERO</th>
-                                <th style="width: 14%;">CAPITÁN</th>
+                                <th style="width: 14%;">CANTIDAD</th>
                             </tr>
                         </thead>
                         <tbody id="tbody-capturas">
