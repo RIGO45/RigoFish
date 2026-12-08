@@ -2391,7 +2391,7 @@ document.addEventListener('DOMContentLoaded', function() {
             },
             {
                 clave: 'embarcaciones_mar',
-                titulo: 'EN MAR',
+                titulo: 'ACTIVAS EN EL MAR',
                 icono: '🚤',
                 valor: stats.embarcaciones_mar ? stats.embarcaciones_mar.valor : 0,
                 unidad: stats.embarcaciones_mar ? stats.embarcaciones_mar.unidad : 'barcos',
@@ -2639,5 +2639,17 @@ document.addEventListener('DOMContentLoaded', function() {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
+    }
+
+    const btnCerrarSesion = document.getElementById('btn-cerrar-sesion');
+    if (btnCerrarSesion) {
+        btnCerrarSesion.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
+                sessionStorage.clear();
+                localStorage.clear();
+                window.location.replace('index.html');
+            }
+        });
     }
 });
