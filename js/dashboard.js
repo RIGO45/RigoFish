@@ -369,7 +369,64 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Variable para almacenar el cliente pendiente para capturas
+    // Variable para almacenar el capitán en edición
+    let capitanEdicion = null;
+
+    // Función para abrir el modal de edición de capitán
+    function abrirModalCapitan(capitan) {
+        capitanEdicion = capitan;
+
+        // Llenar el formulario con los datos del capitán
+        document.getElementById('modal-capitan-id').value = capitan.id;
+        document.getElementById('modal-capitan-nombres').value = capitan.nombres || '';
+        document.getElementById('modal-capitan-apellido-p').value = capitan.apellido_p || '';
+        document.getElementById('modal-capitan-apellido-m').value = capitan.apellido_m || '';
+        document.getElementById('modal-capitan-telefono').value = capitan.telefono || '';
+        document.getElementById('modal-capitan-vencimiento-cartilla').value = capitan.vencimiento_cartilla || '';
+
+        // Limpiar mensajes
+        document.getElementById('mensaje-modal-capitan').style.display = 'none';
+        document.getElementById('mensaje-modal-capitan').textContent = '';
+
+        // Abrir el modal
+        const modal = document.getElementById('modal-capitan');
+        if (modal) {
+            modal.classList.add('active');
+        }
+    }
+
+    // Función para cerrar el modal de capitán
+    function cerrarModalCapitan() {
+        const modal = document.getElementById('modal-capitan');
+        if (modal) {
+            modal.classList.remove('active');
+        }
+        capitanEdicion = null;
+    }
+
+    // Función para agregar event listeners a los botones "Editar Capitán"
+    function agregarListenersEditarCapitan() {
+        const btns = document.querySelectorAll('.btn-editar-capitan');
+        btns.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const id = this.getAttribute('data-id');
+
+                // Buscar el capitán en los datos cargados
+                if (typeof capitanesData !== 'undefined' && capitanesData && capitanesData.length > 0) {
+                    const capitan = capitanesData.find(c => c.id == id);
+                    if (capitan) {
+                        abrirModalCapitan(capitan);
+                    }
+                }
+            });
+        });
+    }
+
+    // Variable para almacenar los datos de capitanes (usada por editar)
+    if (typeof capitanesData === 'undefined') {
+        let capitanesData = [];
+    }
     let clienteIdParaCaptura = null;
 
     // Función para agregar event listeners a los botones "Registrar Captura" de la lista de clientes
@@ -588,7 +645,126 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Función para mostrar mensaje en el modal
+    // Event listeners para el modal de capitán
+    const btnCerrarModalCapitan = document.getElementById('btn-cerrar-modal-capitan');
+    const btnCancelarModalCapitan = document.getElementById('btn-cancelar-modal-capitan');
+    const btnGuardarModalCapitan = document.getElementById('btn-guardar-modal-capitan');
+    const modalOverlayCapitan = document.getElementById('modal-capitan');
+
+    if (btnCerrarModalCapitan) {
+        btnCerrarModalCapitan.addEventListener('click', cerrarModalCapitan);
+    }
+
+    if (btnCancelarModalCapitan) {
+        btnCancelarModalCapitan.addEventListener('click', cerrarModalCapitan);
+    }
+
+    if (modalOverlayCapitan) {
+        // Cerrar al hacer clic fuera del modal
+        modalOverlayCapitan.addEventListener('click', function(e) {
+            if (e.target === modalOverlayCapitan) {
+                cerrarModalCapitan();
+            }
+        });
+    }
+
+    if (btnGuardarModalCapitan) {
+        btnGuardarModalCapitan.addEventListener('click', async function(e) {
+            e.preventDefault();
+
+            if (!capitanEdicion) return;
+
+            const btn = this;
+            btn.disabled = true;
+            btn.textContent = 'Guardando...';
+
+            const mensaje = document.getElementById('mensaje-modal-capitan');
+            mensaje.style.display = 'none';
+            mensaje.className = 'mensaje-registro';
+
+            const nombres = document.getElementById('modal-capitan-nombres').value.trim();
+            const apellidoP = document.getElementById('modal-capitan-apellido-p').value.trim();
+            const apellidoM = document.getElementById('modal-capitan-apellido-m').value.trim();
+            const telefono = document.getElementById('modal-capitan-telefono').value.trim();
+            const vencimientoCartilla = document.getElementById('modal-capitan-vencimiento-cartilla').value;
+
+            if (!nombres) {
+                mostrarMensajeModalCapitan('El nombre es requerido.', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Guardar Cambios';
+                return;
+            }
+
+            if (!apellidoP) {
+                mostrarMensajeModalCapitan('El apellido paterno es requerido.', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Guardar Cambios';
+                return;
+            }
+
+            if (!telefono) {
+                mostrarMensajeModalCapitan('El teléfono es requerido.', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Guardar Cambios';
+                return;
+            }
+
+            try {
+                const respuesta = await fetch('php/editar_capitan.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id: capitanEdicion.id,
+                        nombres: nombres,
+                        apellido_p: apellidoP,
+                        apellido_m: apellidoM,
+                        telefono: telefono,
+                        vencimiento_cartilla: vencimientoCartilla || null
+                    })
+                });
+
+                if (!respuesta.ok) {
+                    const textoError = await respuesta.text();
+                    mostrarMensajeModalCapitan(`Error del servidor (${respuesta.status}): ${textoError}`, 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Guardar Cambios';
+                    return;
+                }
+
+                const datos = await respuesta.json();
+
+                if (datos.exito) {
+                    mostrarMensajeModalCapitan('¡Capitán actualizado correctamente!', 'exito');
+                    // Resetear el botón antes de cerrar
+                    btn.disabled = false;
+                    btn.textContent = 'Guardar Cambios';
+                    setTimeout(() => {
+                        cerrarModalCapitan();
+                        cargarCapitanes();
+                    }, 800);
+                } else {
+                    mostrarMensajeModalCapitan(datos.mensaje || 'Error al actualizar.', 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Guardar Cambios';
+                }
+            } catch (error) {
+                mostrarMensajeModalCapitan('Error de conexión con el servidor.', 'error');
+                console.error(error);
+                btn.disabled = false;
+                btn.textContent = 'Guardar Cambios';
+            }
+        });
+    }
+
+    // Función para mostrar mensaje en el modal de capitán
+    function mostrarMensajeModalCapitan(texto, tipo) {
+        const mensaje = document.getElementById('mensaje-modal-capitan');
+        mensaje.textContent = texto;
+        mensaje.className = `mensaje-registro ${tipo}`;
+        mensaje.style.display = 'block';
+    }
+
+    // Función para mostrar mensaje en el modal de pasajeros
     function mostrarMensajeModalPasajeros(texto, tipo) {
         const mensaje = document.getElementById('mensaje-modal-pasajeros');
         mensaje.textContent = texto;
@@ -843,6 +1019,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (datos.exito) {
                 renderizarCapitanes(datos.capitanes);
+                // Guardar datos en variable global para usar en editar
+                capitanesData = datos.capitanes;
                 // Actualizar el badge con el total real
                 if (badge) badge.textContent = datos.total;
             } else {
@@ -882,9 +1060,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 <td>
                     <span class="disponibilidad-badge ${cap.disp_clase}">${escapeHtml(cap.disponibilidad)}</span>
                 </td>
+                <td>
+                    <button class="btn-editar-capitan" data-id="${cap.id}">
+                        <span class="btn-icon">✏️</span>
+                        Editar
+                    </button>
+                </td>
             `;
             tbody.appendChild(fila);
         });
+
+        // Agregar event listeners a los botones "Editar Capitán"
+        agregarListenersEditarCapitan();
     }
 
     // ==========================================

@@ -109,6 +109,9 @@ while ($fila = $resultado->fetch_assoc()) {
 
     $capitanes[] = [
         'id' => $fila['id'],
+        'nombres' => $fila['nombres'],
+        'apellido_p' => $fila['apellido_p'],
+        'apellido_m' => $fila['apellido_m'],
         'nombre_completo' => $nombreCompleto,
         'matricula' => $matricula,
         'libreta_estado' => $libretaEstado,
@@ -116,7 +119,8 @@ while ($fila = $resultado->fetch_assoc()) {
         'embarcacion' => $fila['embarcacion_nombre'] ?? 'Sin asignar',
         'disponibilidad' => $disponibilidad,
         'disp_clase' => $dispClase,
-        'telefono' => $fila['telefono'] ?? '-'
+        'telefono' => $fila['telefono'] ?? '-',
+        'vencimiento_cartilla' => $fila['vencimiento_cartilla'] ?? null
     ];
 }
 
