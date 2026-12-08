@@ -1912,38 +1912,249 @@ option:disabled {
     border-radius: 9999px;
 }
 
-/* ---------- Responsive ---------- */
-@media (max-width: 768px) {
-    body {
-        flex-direction: column;
+/* ---------- Responsivo ---------- */
+/* ---------- Botón móvil y overlay ---------- */
+.header-top-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.btn-menu-movil {
+    display: none;
+    background-color: var(--brand-sidebar);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.55);
+    z-index: 998;
+}
+
+.sidebar-overlay.active {
+    display: block;
+}
+
+/* ---------- Responsive (Tablets y Móviles) ---------- */
+@media (max-width: 1024px) {
+    .clima-header {
+        flex-wrap: wrap;
+        gap: 12px;
+        width: 100%;
     }
 
-    .sidebar {
-        width: 100%;
+    .clima-estado {
+        margin-left: 0;
+    }
+
+    .embarcaciones-grid {
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        padding: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    body {
         height: auto;
-        max-height: 200px;
+        min-height: 100vh;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .btn-menu-movil {
+        display: flex;
+    }
+
+    /* Sidebar deslizable desde la izquierda */
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 260px;
+        height: 100vh;
+        z-index: 999;
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
     }
 
     .main-content {
-        height: auto;
+        width: 100%;
+        overflow-y: visible;
+    }
+
+    .main-header {
+        padding: 16px;
+    }
+
+    .page-title {
+        font-size: 20px;
+    }
+
+    /* Barra del clima en cuadrícula de 2 columnas */
+    .clima-header {
+        padding: 10px 12px;
+        gap: 10px;
+    }
+
+    .clima-item {
+        min-width: calc(50% - 8px);
+    }
+
+    .clima-estado {
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* Hero y tarjetas del Dashboard */
+    .hero-section {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .hero-actions {
+        flex-direction: column;
+    }
+
+    .hero-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+        padding: 16px;
+        gap: 14px;
+        overflow: visible;
+    }
+
+    .stat-card {
+        min-height: auto;
+        padding: 18px;
+    }
+
+    /* Encabezados de vistas, buscadores y formularios */
+    .view-header {
+        padding: 16px 16px 0;
+        margin-bottom: 16px;
     }
 
     .search-actions {
         flex-direction: column;
         align-items: stretch;
+        padding: 0 16px;
     }
 
-    .stats-grid {
+    .search-box {
+        min-width: 100%;
+    }
+
+    .btn-agregar {
+        justify-content: center;
+    }
+
+    .capture-form-container {
+        margin: 0 16px 20px;
+        max-width: none;
+    }
+
+    .capture-form {
+        padding: 20px 16px;
+    }
+
+    .form-grid {
         grid-template-columns: 1fr;
     }
 
-    .table-container {
-        margin: 0 16px 16px;
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
     }
 
-    .view-header,
-    .search-actions {
-        padding: 0 16px;
+    .form-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* Tablas con scroll horizontal limpio */
+    .table-section {
+        margin: 0 16px 24px;
+        padding: 0;
+    }
+
+    .table-container {
+        margin: 0 16px 24px;
+        max-width: calc(100vw - 32px);
+    }
+
+    .table-section .table-container {
+        margin: 0;
+        max-width: 100%;
+    }
+
+    /* Tarjetas de embarcaciones */
+    .embarcaciones-grid {
+        grid-template-columns: 1fr;
+        padding: 16px;
+        gap: 16px;
+    }
+
+    .tarjeta-embarcacion {
+        min-height: auto;
+    }
+
+    .tarjeta-header {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .tarjeta-capitan {
+        margin-left: 0;
+    }
+
+    .fila-capitan,
+    .fila-estado {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .fila-estado .btn-editar-pasajeros {
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* Modales */
+    .modal-container {
+        width: 92%;
+        max-width: 92%;
+        margin: 16px;
+    }
+
+    .modal-footer {
+        flex-direction: column;
+    }
+
+    .modal-footer .btn {
+        width: 100%;
+        justify-content: center;
     }
 }
 

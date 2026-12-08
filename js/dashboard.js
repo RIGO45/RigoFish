@@ -14,6 +14,29 @@ document.addEventListener('DOMContentLoaded', function() {
     const pageTitle = document.getElementById('page-title');
     const pageSubtitle = document.getElementById('page-subtitle');
 
+    // MENÚ RESPONSIVO (MÓVIL / TABLET)
+    const btnMenuMovil = document.getElementById('btn-menu-movil');
+    const sidebar = document.querySelector('.sidebar');
+    const sidebarOverlay = document.getElementById('sidebar-overlay');
+
+    function cerrarSidebarMovil() {
+        if (sidebar) sidebar.classList.remove('open');
+        if (sidebarOverlay) sidebarOverlay.classList.remove('active');
+    }
+
+    if (btnMenuMovil && sidebar && sidebarOverlay) {
+        btnMenuMovil.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+            sidebarOverlay.classList.toggle('active');
+        });
+
+        sidebarOverlay.addEventListener('click', cerrarSidebarMovil);
+
+        navItems.forEach(item => {
+            item.addEventListener('click', cerrarSidebarMovil);
+        });
+    }
+
     // Variable global para almacenar datos de clientes (usada por editar)
     let clientesData = [];
 

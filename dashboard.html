@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Operativo - Hotel Mar de Cortés</title>
-    <link rel="stylesheet" href="css/dashboard.css?v=3">
+    <link rel="stylesheet" href="css/dashboard.css?v=5">
     <style>
         #btn-registrar-captura,
         #btn-limpiar-captura {
@@ -71,11 +71,18 @@
         </div>
     </aside>
 
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
     <!-- Contenido principal -->
     <main class="main-content">
         <header class="main-header">
-            <h1 id="page-title" class="page-title">Dashboard Operativo</h1>
-            <p id="page-subtitle" class="page-subtitle">Resumen en tiempo real de huéspedes, flota y capturas</p>
+            <div class="header-top-row">
+                <button id="btn-menu-movil" class="btn-menu-movil" type="button" aria-label="Abrir menú">☰</button>
+                <div>
+                    <h1 id="page-title" class="page-title">Dashboard Operativo</h1>
+                    <p id="page-subtitle" class="page-subtitle">Resumen en tiempo real de huéspedes, flota y capturas</p>
+                </div>
+            </div>
 
             <div class="header-actions">
                 <div class="clima-header" id="clima-header">
@@ -533,6 +540,6 @@
 
     </main>
 
-    <script src="js/dashboard.js"></script>
+    <script src="js/dashboard.js?v=5"></script>
 </body>
 </html>

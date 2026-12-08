@@ -2,17 +2,19 @@
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-    height: 100vh;
+    min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
     margin: 0;
+    padding: 16px;
+    box-sizing: border-box;
 }
 
 .login-container {
     width: 100%;
     max-width: 400px;
-    padding: 20px;
+    padding: 0;
 }
 
 .login-box {
@@ -114,4 +116,15 @@ body {
     background-color: #e6ffe6;
     color: #006600;
     border: 1px solid #006600;
+}
+
+@media (max-width: 480px) {
+    .login-box {
+        padding: 28px 20px;
+    }
+
+    .login-box h2 {
+        font-size: 22px;
+        margin-bottom: 22px;
+    }
 }
