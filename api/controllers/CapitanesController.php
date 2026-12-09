@@ -76,10 +76,17 @@ class CapitanesController {
         $apellidoP = trim($d['apellido_p'] ?? '');
         $apellidoM = trim($d['apellido_m'] ?? '');
         $telefono = trim($d['telefono'] ?? '');
-        $vencimiento = !empty($d['vencimiento_cartilla']) ? $d['vencimiento_cartilla'] : null;
+        $vencimiento = !empty($d['vencimiento_cartilla']) ? trim($d['vencimiento_cartilla']) : null;
 
         if ($id <= 0 || $nombres === '' || $apellidoP === '' || !preg_match('/^\d{10}$/', $telefono)) {
             responderError('Nombres, Apellido Paterno y Teléfono (10 dígitos) son requeridos.', 400);
+        }
+
+        if ($vencimiento !== null) {
+            $dt = DateTime::createFromFormat('Y-m-d', $vencimiento);
+            if (!$dt || $dt->format('Y-m-d') !== $vencimiento) {
+                responderError('La fecha de vencimiento de libreta debe tener el formato YYYY-MM-DD.', 400);
+            }
         }
 
         $stmtCheck = $this->db->prepare("SELECT id FROM capitan WHERE id = ?");

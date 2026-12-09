@@ -1,0 +1,7 @@
+# Bloquear acceso directo a archivos ocultos (.env, .git, etc.)
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Bloquear acceso HTTP directo a plantillas internas, lógica PHP y scripts SQL
+RedirectMatch 403 ^.*/(views|php|sql)/.*$

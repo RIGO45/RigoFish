@@ -170,34 +170,64 @@ class ClientesController {
         $estado = isset($d['estado']) ? (int)$d['estado'] : 1;
         $idEspecie = !empty($d['id_especie_favorita']) ? (int)$d['id_especie_favorita'] : null;
 
-        if ($id <= 0 || $nombres === '' || $apellidoP === '' || !preg_match('/^\d{10}$/', $telefono) || $idGrupo === null) {
+        if ($id <= 0 || $nombres === '' || $apellidoP === '' || !preg_match('/^\d{10}$/', $telefono) || $idGrupo === null || !in_array($estado, [0, 1], true)) {
             responderError('Datos de actualización inválidos.', 400);
         }
 
-        $stmtCheck = $this->db->prepare("SELECT id FROM pasajero WHERE id = ?");
-        $stmtCheck->bind_param("i", $id);
-        $stmtCheck->execute();
-        if ($stmtCheck->get_result()->num_rows === 0) {
+        try {
+            $this->db->begin_transaction();
+
+            $stmtCheck = $this->db->prepare("SELECT id FROM pasajero WHERE id = ? FOR UPDATE");
+            $stmtCheck->bind_param("i", $id);
+            $stmtCheck->execute();
+            if ($stmtCheck->get_result()->num_rows === 0) {
+                $stmtCheck->close();
+                throw new Exception('Cliente no encontrado.', 404);
+            }
             $stmtCheck->close();
-            responderError('Cliente no encontrado.', 404);
-        }
-        $stmtCheck->close();
 
-        $stmtTel = $this->db->prepare("SELECT id FROM pasajero WHERE telefono = ? AND id != ?");
-        $stmtTel->bind_param("si", $telefono, $id);
-        $stmtTel->execute();
-        if ($stmtTel->get_result()->num_rows > 0) {
+            $stmtG = $this->db->prepare("SELECT id, cantidad FROM grupo WHERE id = ? FOR UPDATE");
+            $stmtG->bind_param("i", $idGrupo);
+            $stmtG->execute();
+            $resG = $stmtG->get_result();
+            if ($resG->num_rows === 0) {
+                $stmtG->close();
+                throw new Exception("El Grupo #{$idGrupo} no existe.", 404);
+            }
+            $cupo = (int)$resG->fetch_assoc()['cantidad'];
+            $stmtG->close();
+
+            $stmtC = $this->db->prepare("SELECT COUNT(*) AS inscritos FROM pasajero WHERE id_grupo = ? AND estado = 1 AND id != ?");
+            $stmtC->bind_param("ii", $idGrupo, $id);
+            $stmtC->execute();
+            $inscritos = (int)$stmtC->get_result()->fetch_assoc()['inscritos'];
+            $stmtC->close();
+
+            if ($estado === 1 && $inscritos >= $cupo) {
+                throw new Exception("El Grupo #{$idGrupo} ya alcanzó su cupo máximo ({$cupo} personas).", 409);
+            }
+
+            $stmtTel = $this->db->prepare("SELECT id FROM pasajero WHERE telefono = ? AND id != ?");
+            $stmtTel->bind_param("si", $telefono, $id);
+            $stmtTel->execute();
+            if ($stmtTel->get_result()->num_rows > 0) {
+                $stmtTel->close();
+                throw new Exception('Ya existe otro cliente con este número de teléfono.', 409);
+            }
             $stmtTel->close();
-            responderError('Ya existe otro cliente con este número de teléfono.', 409);
+
+            $stmt = $this->db->prepare("UPDATE pasajero SET nombres=?, apellido_p=?, apellido_m=?, telefono=?, id_grupo=?, estado=?, id_especie_favorita=? WHERE id=?");
+            $stmt->bind_param("ssssiiii", $nombres, $apellidoP, $apellidoM, $telefono, $idGrupo, $estado, $idEspecie, $id);
+            $stmt->execute();
+            $stmt->close();
+
+            $this->db->commit();
+            responderJson(['exito' => true, 'mensaje' => 'Cliente actualizado correctamente.', 'id' => $id], 200);
+        } catch (Exception $e) {
+            $this->db->rollback();
+            $code = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 500;
+            responderError($e->getMessage(), $code);
         }
-        $stmtTel->close();
-
-        $stmt = $this->db->prepare("UPDATE pasajero SET nombres=?, apellido_p=?, apellido_m=?, telefono=?, id_grupo=?, estado=?, id_especie_favorita=? WHERE id=?");
-        $stmt->bind_param("ssssiiii", $nombres, $apellidoP, $apellidoM, $telefono, $idGrupo, $estado, $idEspecie, $id);
-        $stmt->execute();
-        $stmt->close();
-
-        responderJson(['exito' => true, 'mensaje' => 'Cliente actualizado correctamente.', 'id' => $id], 200);
     }
 
     public function eliminar(int $id): void {

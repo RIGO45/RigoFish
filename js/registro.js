@@ -2,8 +2,30 @@ const selectRol = document.getElementById('rol');
 const grupoCapitan = document.getElementById('grupo-capitan');
 const selectCapitan = document.getElementById('id_capitan');
 
+// Verificar si hay sesión activa de administrador para habilitar roles privilegiados
+document.addEventListener('DOMContentLoaded', async function () {
+    let esAdmin = false;
+    try {
+        const resp = await fetch('api/auth/sesion');
+        if (resp.ok) {
+            const data = await resp.json();
+            esAdmin = data.exito && data.rol === 'admin';
+        }
+    } catch (err) {
+        esAdmin = false;
+    }
+
+    if (!esAdmin) {
+        Array.from(selectRol.options).forEach(opt => {
+            if (opt.value === 'admin' || opt.value === 'capitan') {
+                opt.remove();
+            }
+        });
+    }
+});
+
 // Mostrar u ocultar el selector de capitán según el rol elegido
-selectRol.addEventListener('change', async function() {
+selectRol.addEventListener('change', async function () {
     if (this.value === 'capitan') {
         grupoCapitan.style.display = 'block';
         selectCapitan.required = true;
@@ -31,7 +53,7 @@ selectRol.addEventListener('change', async function() {
     }
 });
 
-document.getElementById('formRegistro').addEventListener('submit', async function(e) {
+document.getElementById('formRegistro').addEventListener('submit', async function (e) {
     e.preventDefault();
 
     const usuario = document.getElementById('usuario').value;

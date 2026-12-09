@@ -7,4 +7,4 @@ if (!isset($_SESSION['usuario_id'])) {
     exit();
 }
 
-readfile(__DIR__ . '/dashboard.html');
+readfile(__DIR__ . '/views/dashboard.html');

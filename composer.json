@@ -1,0 +1,11 @@
+{
+    "name": "rigofish/gestion-pesca-deportiva",
+    "description": "Sistema web de gestión operativa de flota, huéspedes y control de capturas (RIGOFISH - Hotel Mar de Cortés).",
+    "type": "project",
+    "require": {
+        "php": ">=8.0",
+        "ext-mysqli": "*",
+        "ext-curl": "*",
+        "ext-json": "*"
+    }
+}

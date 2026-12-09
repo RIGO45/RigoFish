@@ -1,75 +1,93 @@
-# Proyecto Escolar - Login con PHP, MariaDB y API REST
+# RIGOFISH — Sistema de Gestión Operativa de Pesca Deportiva (Hotel Mar de Cortés)
 
-Este es un proyecto escolar simple de programación web que incluye:
-- HTML, CSS y JavaScript para el frontend
-- PHP para el backend y la API REST
-- MariaDB/MySQL como base de datos
+Aplicación web full-stack desarrollada para la gestión operativa de huéspedes, reservaciones grupales, flota de embarcaciones, capitanes y control reglamentario de capturas (límite máximo de **120 kg** por pasajero) del **Hotel Mar de Cortés** en Ensenada, Baja California.
 
-## Estructura del proyecto
+## Integrante
 
-```
+**Rigoberto Benitez Aguilar**
+
+## Tecnologías y Dependencias
+
+- **Frontend:**
+  - HTML5 semántico, CSS3 (`css/styles.css`, `css/dashboard.css`) y JavaScript ES6+ (`fetch` API).
+  - **Tailwind CSS (CDN):** Diseño responsivo móvil/escritorio, sistema de grillas, tarjetas KPI, tablas y modales.
+  - **Lucide Icons (CDN):** Iconografía de navegación, formularios y acciones operativas.
+- **Backend:**
+  - **PHP >= 8.0** con extensiones `mysqli`, `curl` y `json` (declaradas en `composer.json`).
+  - Arquitectura modular con Front Controller REST (`/api`), controladores por recurso, middleware de sesión/CSRF y caché local para consultas a **Open-Meteo Marine API**.
+- **Base de Datos:**
+  - **MariaDB / MySQL** con motor transaccional **InnoDB**, cotejamiento `utf8mb4_unicode_ci` y sentencias preparadas (`mysqli`).
+
+## Estructura del Proyecto
+
+```text
 RigoFish/
-├── index.html           # Página principal (login)
-├── registro.html        # Página de registro de nuevos usuarios
-├── dashboard.html       # Dashboard operativo (se abre tras login exitoso)
+├── .htaccess                    # Bloquea acceso directo a views/, php/, sql/ y .env
+├── .env.example                 # Ejemplo de configuración de entorno sin secretos
+├── .gitignore                   # Excluye .env y archivos locales del repositorio
+├── composer.json                # Declaración de versión de PHP y extensiones requeridas
+├── index.html                   # Vista pública de inicio de sesión
+├── registro.html                # Vista de registro de usuarios
+├── dashboard.php                # Punto de entrada protegido (valida sesión antes de servir la vista)
+├── API_CONTRACT.md              # Contrato de la API REST y explicación de concurrencia
+├── PRUEBAS.md                   # Registro de casos de prueba y evidencias móvil/escritorio
+├── README.md                    # Documentación general del proyecto
+├── views/
+│   └── dashboard.html           # Plantilla interna del dashboard operativo
 ├── css/
-│   ├── styles.css       # Estilos del login y registro
-│   └── dashboard.css    # Estilos del dashboard
+│   ├── styles.css               # Estilos de login y registro
+│   └── dashboard.css            # Estilos personalizados, barras de progreso y reglas RBAC
 ├── js/
-│   ├── script.js        # Lógica JavaScript del login (fetch a la API)
-│   └── registro.js      # Lógica JavaScript del registro (fetch a la API)
+│   ├── script.js                # Autenticación de inicio de sesión
+│   ├── registro.js              # Registro de usuarios y validación de roles
+│   └── dashboard.js             # Consumo de API REST, interceptor CSRF y vistas dinámicas
 ├── php/
-│   ├── config.php       # Conexión a MariaDB
-│   ├── login.php        # Endpoint API REST de login
-│   └── registro.php     # Endpoint API REST de registro de usuarios
-├── sql/
-│   └── database.sql     # Script para crear BD y tabla de usuarios
-└── README.md            # Este archivo
+│   ├── config.php               # Lectura de .env y conexión a MariaDB
+│   └── auth.php                 # Sesiones (HttpOnly, SameSite, Secure), CSRF y control de roles
+├── api/
+│   ├── index.php                # Enrutador principal de la API REST (/api/*)
+│   ├── helpers/
+│   │   └── http.php             # Respuestas JSON estandarizadas y códigos HTTP
+│   └── controllers/
+│       ├── AuthController.php
+│       ├── ClientesController.php
+│       ├── GruposController.php
+│       ├── EmbarcacionesController.php
+│       ├── CapitanesController.php
+│       ├── CapturasController.php
+│       └── DashboardController.php
+└── sql/
+    ├── MODELO_RELACIONAL.md     # Diagrama ER y diccionario de tablas
+    ├── BD.sql             # Script de creación de BD y datos de demostración
 ```
 
-## Requisitos
+## Pasos para Instalar y Arrancar en una Instalación Nueva
 
-- Servidor local con PHP y MariaDB (por ejemplo, XAMPP, WAMP, Laragon o LAMP)
-- Navegador web
+1. **Requisitos previos:** Instalar **XAMPP**, **Laragon**, **WAMP** o **LAMP** con **PHP 8.0+** (extensiones `mysqli` y `curl` activas), **MariaDB/MySQL** y Apache con `mod_rewrite` habilitado.
+2. **Copiar archivos:** Colocar la carpeta `RigoFish` dentro de la carpeta pública del servidor web (por ejemplo `C:\xampp\htdocs\RigoFish` o `/var/www/html/RigoFish`).
+3. **Configurar variables de entorno (sin secretos en el repositorio):**
+   - Duplicar `.env.example` y renombrarlo a `.env`.
+   - Editar `.env` con las credenciales locales de MariaDB:
+     ```env
+     DB_HOST=localhost
+     DB_USER=root
+     DB_PASS=
+     DB_NAME=rigofish2
+     ```
+4. **Ejecutar el script de base de datos (`sql/database.sql`):**
+   - **Opción A (phpMyAdmin):** Abrir `http://localhost/phpmyadmin`, ir a la pestaña **Importar**, seleccionar `sql/BD.sql` y ejecutar.
+   - **Opción B (Terminal):**
+     ```bash
+     mysql -u root -p < sql/BD.sql
+     ```
+5. **Iniciar servicios y acceder:**
+   - Encender Apache y MariaDB.
+   - Entrar a la URL de acceso: **`http://localhost/RigoFish/index.html`**.
 
-## Instalación
+## Cuentas de Prueba y Comprobación de Funcionamiento
 
-1. Coloca la carpeta `RigoFish` dentro del directorio de tu servidor web:
-   - XAMPP: `C:/xampp/htdocs/RigoFish`
-   - Linux (LAMP): `/var/www/html/RigoFish`
-
-2. Inicia Apache y MariaDB desde tu panel de control.
-
-3. Crea la base de datos:
-   - Abre phpMyAdmin (http://localhost/phpmyadmin)
-   - Importa el archivo `sql/database.sql`
-   - O ejecuta el script manualmente en la consola de MariaDB
-
-4. Abre el navegador y ve a:
-   - http://localhost/RigoFish/index.html
-
-## Usuario de prueba
-
-Después de importar `database.sql`, puedes ingresar con:
-- Usuario: `admin`
-- Contraseña: `1234`
-
-## Crear una cuenta nueva
-
-Desde el login (`index.html`), haz clic en **"¿No tienes cuenta? Crear una aquí"** para ir a la página de registro. Allí podrás crear un usuario nuevo. El sistema verificará que el usuario no exista ya antes de guardarlo.
-
-## Dashboard Operativo
-
-Cuando el login es correcto, el sistema abre `dashboard.html` en una nueva pestaña (`window.open` con target `_blank`). El dashboard muestra:
-
-- Barra lateral de navegación (Dashboard, Clientes, Embarcaciones, Capitanes, Control de Capturas)
-- Tarjetas de estadísticas (Huéspedes Activos, Embarcaciones en Mar, Capitanes Disponibles, Captura Total del Día)
-- Tabla de salidas programadas para hoy con cliente, habitación, embarcación, capitán y estado
-
-**Nota:** El navegador puede bloquear la apertura de pestañas emergentes si no está precedida por una interacción del usuario. Asegúrate de permitir ventanas emergentes para `localhost` al probar.
-
-## Notas importantes (proyecto escolar)
-
-- Este ejemplo guarda las contraseñas en texto plano para ser simple y fácil de entender.
-- En un proyecto real **NUNCA** guardes contraseñas en texto plano. Usa `password_hash()` en PHP para guardarlas y `password_verify()` para compararlas.
-- Este proyecto está pensado para fines educativos y de aprendizaje.
+| Rol | Usuario | Contraseña | Qué comprobar tras iniciar sesión |
+| :--- | :--- | :--- | :--- |
+| **Administrador** | `admin` | `1234` | Acceso a las 6 vistas, creación/edición/baja de clientes y grupos, asignación de capitanes/pasajeros y registro de capturas hasta 120 kg. |
+| **Consultor** | `con` | `1234` | Visualización de estadísticas y tablas en **modo solo lectura** (los formularios y botones de edición/eliminación permanecen ocultos y la API rechaza escrituras con `403`). |
+| **Capitán** | `Rigobeto` | `1234` | Acceso restringido únicamente a su embarcación (`Sushi Bar`), sus pasajeros asignados (con teléfono oculto como `Confidencial`) y sus propias capturas. |
