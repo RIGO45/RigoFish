@@ -10,7 +10,7 @@ selectRol.addEventListener('change', async function() {
 
         if (selectCapitan.options.length <= 1) {
             try {
-                const resp = await fetch('php/capitanes.php');
+                const resp = await fetch('api/capitanes');
                 const data = await resp.json();
                 if (data.exito && data.capitanes) {
                     data.capitanes.forEach(cap => {
@@ -59,7 +59,7 @@ document.getElementById('formRegistro').addEventListener('submit', async functio
     }
 
     try {
-        const respuesta = await fetch('php/registro.php', {
+        const respuesta = await fetch('api/auth/registro', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ usuario, password, rol, id_capitan })

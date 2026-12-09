@@ -14,7 +14,7 @@ document.getElementById('formLogin').addEventListener('submit', async function(e
 
     try {
         // Llamada a la API REST (PHP)
-        const respuesta = await fetch('php/login.php', {
+        const respuesta = await fetch('api/auth/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'

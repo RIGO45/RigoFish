@@ -7,6 +7,7 @@ function obtenerUsuarioActual() {
         echo json_encode(['exito' => false, 'mensaje' => 'Sesión no iniciada.']);
         exit();
     }
+    session_write_close();
     return [
         'id' => $_SESSION['usuario_id'],
         'usuario' => $_SESSION['usuario'],

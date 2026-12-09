@@ -58,8 +58,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const inputTel = document.getElementById(idCampo);
         if (inputTel) {
             inputTel.addEventListener('input', function() {
-                // \D busca cualquier carácter que NO sea número (0-9) y lo borra
-                // .slice(0, 10) corta el texto si intentan pegar más de 10 números
                 this.value = this.value.replace(/\D/g, '').slice(0, 10);
             });
         }
@@ -138,14 +136,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
         try {
             const query = terminoBusqueda ? `?buscar=${encodeURIComponent(terminoBusqueda)}` : '';
-            const respuesta = await fetch(`php/clientes.php${query}`, {
+            const respuesta = await fetch(`api/clientes${query}`, {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' }
             });
 
             const datos = await respuesta.json();
 
-            if (datos.exito) {
+            if (respuesta.ok && datos.exito) {
                 renderizarClientes(datos.clientes);
                 clientesData = datos.clientes;
                 const badge = document.getElementById('badge-clientes');
@@ -361,15 +359,19 @@ document.addEventListener('DOMContentLoaded', function() {
                 btn.textContent = 'Procesando...';
 
                 try {
-                    const respuesta = await fetch('php/eliminar_cliente.php', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ id: parseInt(clienteId) })
+                    const respuesta = await fetch(`api/clientes/${clienteId}`, {
+                        method: 'DELETE'
                     });
+
+                    if (respuesta.status === 204) {
+                        alert('Cliente eliminado correctamente.');
+                        cargarClientes(inputBuscar ? inputBuscar.value.trim() : '');
+                        return;
+                    }
 
                     const datos = await respuesta.json();
 
-                    if (datos.exito) {
+                    if (respuesta.ok && datos.exito) {
                         alert(datos.mensaje || 'Operación completada correctamente.');
                         cargarClientes(inputBuscar ? inputBuscar.value.trim() : '');
                     } else {
@@ -453,22 +455,22 @@ document.addEventListener('DOMContentLoaded', function() {
 
     async function cargarClientesModalPasajeros(idEmbarcacionActual = null) {
         try {
-            const respuesta = await fetch('php/capturas_clientes.php', {
+            const respuesta = await fetch('api/clientes?estado=1', {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' }
             });
             const datos = await respuesta.json();
 
-            if (datos.exito && datos.clientes) {
+            if (respuesta.ok && datos.exito && datos.clientes) {
                 const pasajerosOcupados = new Set();
                 if (idEmbarcacionActual) {
                     try {
-                        const respEmb = await fetch('php/embarcaciones.php', {
+                        const respEmb = await fetch('api/embarcaciones', {
                             method: 'GET',
                             headers: { 'Content-Type': 'application/json' }
                         });
                         const datosEmb = await respEmb.json();
-                        if (datosEmb.exito && datosEmb.embarcaciones) {
+                        if (respEmb.ok && datosEmb.exito && datosEmb.embarcaciones) {
                             datosEmb.embarcaciones.forEach(e => {
                                 if (e.id != idEmbarcacionActual) {
                                     [e.id_pasajero, e.id_pasajero2, e.id_pasajero3].forEach(id => {
@@ -593,28 +595,19 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             try {
-                const respuesta = await fetch('php/actualizar_pasajeros_embarcacion.php', {
-                    method: 'POST',
+                const respuesta = await fetch(`api/embarcaciones/${embarcacionEdicion.id}/pasajeros`, {
+                    method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        id: embarcacionEdicion.id,
                         id_pasajero: idPasajero1 ? parseInt(idPasajero1) : null,
                         id_pasajero2: idPasajero2 ? parseInt(idPasajero2) : null,
                         id_pasajero3: idPasajero3 ? parseInt(idPasajero3) : null
                     })
                 });
 
-                if (!respuesta.ok) {
-                    const textoError = await respuesta.text();
-                    mostrarMensajeModalPasajeros(`Error del servidor (${respuesta.status}): ${textoError}`, 'error');
-                    btn.disabled = false;
-                    btn.textContent = 'Guardar Cambios';
-                    return;
-                }
-
                 const datos = await respuesta.json();
 
-                if (datos.exito) {
+                if (respuesta.ok && datos.exito) {
                     mostrarMensajeModalPasajeros('¡Pasajeros actualizados correctamente!', 'exito');
                     btn.disabled = false;
                     btn.textContent = 'Guardar Cambios';
@@ -690,11 +683,10 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             try {
-                const respuesta = await fetch('php/editar_capitan.php', {
-                    method: 'POST',
+                const respuesta = await fetch(`api/capitanes/${capitanEdicion.id}`, {
+                    method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        id: capitanEdicion.id,
                         nombres: nombres,
                         apellido_p: apellidoP,
                         apellido_m: apellidoM,
@@ -703,17 +695,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     })
                 });
 
-                if (!respuesta.ok) {
-                    const textoError = await respuesta.text();
-                    mostrarMensajeModalCapitan(`Error del servidor (${respuesta.status}): ${textoError}`, 'error');
-                    btn.disabled = false;
-                    btn.textContent = 'Guardar Cambios';
-                    return;
-                }
-
                 const datos = await respuesta.json();
 
-                if (datos.exito) {
+                if (respuesta.ok && datos.exito) {
                     mostrarMensajeModalCapitan('¡Capitán actualizado correctamente!', 'exito');
                     btn.disabled = false;
                     btn.textContent = 'Guardar Cambios';
@@ -776,13 +760,13 @@ document.addEventListener('DOMContentLoaded', function() {
     async function cargarCapitanesData() {
         try {
             const fechaReferencia = new Date().toISOString().split('T')[0];
-            const respuesta = await fetch(`php/capitanes.php?fecha_referencia=${fechaReferencia}`, {
+            const respuesta = await fetch(`api/capitanes?fecha_referencia=${fechaReferencia}`, {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' }
             });
 
             const datos = await respuesta.json();
-            if (datos.exito) {
+            if (respuesta.ok && datos.exito) {
                 capitanesData = datos.capitanes;
             }
         } catch (error) {
@@ -812,14 +796,14 @@ document.addEventListener('DOMContentLoaded', function() {
         try {
             await cargarCapitanesData();
 
-            const respuesta = await fetch('php/embarcaciones.php', {
+            const respuesta = await fetch('api/embarcaciones', {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' }
             });
 
             const datos = await respuesta.json();
 
-            if (datos.exito) {
+            if (respuesta.ok && datos.exito) {
                 renderizarEmbarcaciones(datos.embarcaciones);
                 if (badge) badge.textContent = datos.total;
             } else {
@@ -953,19 +937,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 const nuevoEstado = this.value;
 
                 try {
-                    const respuesta = await fetch('php/actualizar_estado_embarcacion.php', {
-                        method: 'POST',
+                    const respuesta = await fetch(`api/embarcaciones/${id}/estado`, {
+                        method: 'PATCH',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ id, estado: nuevoEstado })
+                        body: JSON.stringify({ estado: nuevoEstado })
                     });
 
                     const datos = await respuesta.json();
 
-                    if (datos.exito) {
+                    if (respuesta.ok && datos.exito) {
                         this.style.borderColor = '#22c55e';
                         setTimeout(() => { this.style.borderColor = ''; }, 1000);
+                        cargarEmbarcaciones();
                     } else {
-                        alert('Error: ' + datos.mensaje);
+                        alert('Error: ' + (datos.mensaje || 'No se pudo cambiar el estado'));
                         cargarEmbarcaciones();
                     }
                 } catch (error) {
@@ -982,19 +967,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 const idCapitan = this.value === '' ? null : parseInt(this.value);
 
                 try {
-                    const respuesta = await fetch('php/actualizar_capitan_embarcacion.php', {
-                        method: 'POST',
+                    const respuesta = await fetch(`api/embarcaciones/${id}/capitan`, {
+                        method: 'PATCH',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ id, id_capitan: idCapitan })
+                        body: JSON.stringify({ id_capitan: idCapitan })
                     });
 
                     const datos = await respuesta.json();
 
-                    if (datos.exito) {
+                    if (respuesta.ok && datos.exito) {
                         this.style.borderColor = '#22c55e';
                         setTimeout(() => { this.style.borderColor = ''; }, 1000);
+                        cargarEmbarcaciones();
                     } else {
-                        alert('Error: ' + datos.mensaje);
+                        alert('Error: ' + (datos.mensaje || 'No se pudo asignar el capitán'));
                         cargarEmbarcaciones();
                     }
                 } catch (error) {
@@ -1021,14 +1007,14 @@ document.addEventListener('DOMContentLoaded', function() {
         const fechaReferencia = new Date().toISOString().split('T')[0];
 
         try {
-            const respuesta = await fetch(`php/capitanes.php?fecha_referencia=${fechaReferencia}`, {
+            const respuesta = await fetch(`api/capitanes?fecha_referencia=${fechaReferencia}`, {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' }
             });
 
             const datos = await respuesta.json();
 
-            if (datos.exito) {
+            if (respuesta.ok && datos.exito) {
                 renderizarCapitanes(datos.capitanes);
                 capitanesData = datos.capitanes;
                 if (badge) badge.textContent = datos.total;
@@ -1097,14 +1083,14 @@ document.addEventListener('DOMContentLoaded', function() {
         if (mensaje) mensaje.style.display = 'none';
 
         try {
-            const respuesta = await fetch('php/grupos.php', {
+            const respuesta = await fetch('api/grupos', {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' }
             });
 
             const datos = await respuesta.json();
 
-            if (datos.exito) {
+            if (respuesta.ok && datos.exito) {
                 renderizarGrupos(datos.grupos);
                 gruposData = datos.grupos;
                 if (badge) badge.textContent = datos.total;
@@ -1213,9 +1199,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 }
 
-                if (!confirm(`¿Estás seguro de que deseas eliminar ${infoGrupo}?
-
-Esta acción no se puede deshacer.`)) {
+                if (!confirm(`¿Estás seguro de que deseas eliminar ${infoGrupo}?\n\nEsta acción no se puede deshacer.`)) {
                     return;
                 }
 
@@ -1223,30 +1207,20 @@ Esta acción no se puede deshacer.`)) {
                 btn.textContent = 'Eliminando...';
 
                 try {
-                    const respuesta = await fetch('php/eliminar_grupo.php', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ id: idNum })
+                    const respuesta = await fetch(`api/grupos/${idNum}`, {
+                        method: 'DELETE'
                     });
 
-                    if (!respuesta.ok) {
-                        const textoError = await respuesta.text();
-                        alert(`Error del servidor (${respuesta.status}): ${textoError}`);
-                        btn.disabled = false;
-                        btn.textContent = 'Eliminar';
+                    if (respuesta.status === 204) {
+                        alert('Grupo eliminado correctamente.');
+                        cargarGrupos();
                         return;
                     }
 
                     const datos = await respuesta.json();
-
-                    if (datos.exito) {
-                        alert('Grupo eliminado correctamente.');
-                        cargarGrupos();
-                    } else {
-                        alert(datos.mensaje || 'Error al eliminar el grupo.');
-                        btn.disabled = false;
-                        btn.textContent = 'Eliminar';
-                    }
+                    alert(datos.mensaje || 'Error al eliminar el grupo.');
+                    btn.disabled = false;
+                    btn.textContent = 'Eliminar';
                 } catch (error) {
                     console.error('Error de conexión:', error);
                     alert('Error de conexión con el servidor.');
@@ -1355,27 +1329,22 @@ Esta acción no se puede deshacer.`)) {
 
             try {
                 const esEditar = modoEditarGrupo && idGrupoEditar;
-                const url = esEditar ? 'php/editar_grupo.php' : 'php/crear_grupo.php';
-
-                const body = esEditar
-                    ? { id: idGrupoEditar, cantidad: parseInt(cantidad), fecha_llegada: fechaLlegada, fecha_ida: fechaIda }
-                    : { cantidad: parseInt(cantidad), fecha_llegada: fechaLlegada, fecha_ida: fechaIda };
+                const url = esEditar ? `api/grupos/${idGrupoEditar}` : 'api/grupos';
+                const metodo = esEditar ? 'PUT' : 'POST';
 
                 const resp = await fetch(url, {
-                    method: 'POST',
+                    method: metodo,
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(body)
+                    body: JSON.stringify({
+                        cantidad: parseInt(cantidad),
+                        fecha_llegada: fechaLlegada,
+                        fecha_ida: fechaIda
+                    })
                 });
-
-                if (!resp.ok) {
-                    const textoError = await resp.text();
-                    mostrarMensajeRegistroGrupo(`Error del servidor (${resp.status}): ${textoError}`, 'error');
-                    return;
-                }
 
                 const datos = await resp.json();
 
-                if (datos.exito) {
+                if (resp.ok && datos.exito) {
                     const msgExito = esEditar ? '¡Grupo actualizado correctamente!' : '¡Grupo registrado correctamente!';
                     mostrarMensajeRegistroGrupo(msgExito, 'exito');
                     modoCrearGrupoActivar();
@@ -1424,14 +1393,14 @@ Esta acción no se puede deshacer.`)) {
         tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b;">Cargando capturas...</td></tr>';
 
         try {
-            const respuesta = await fetch('php/capturas.php', {
+            const respuesta = await fetch('api/capturas', {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' }
             });
 
             const datos = await respuesta.json();
 
-            if (datos.exito) {
+            if (respuesta.ok && datos.exito) {
                 renderizarCapturas(datos.capturas);
                 capturasData = datos.capturas;
                 if (badge) badge.textContent = datos.total;
@@ -1531,9 +1500,7 @@ Esta acción no se puede deshacer.`)) {
                     }
                 }
 
-                if (!confirm(`¿Estás seguro de que deseas eliminar la captura "${infoCaptura}"?
-
-Esta acción no se puede deshacer.`)) {
+                if (!confirm(`¿Estás seguro de que deseas eliminar la captura "${infoCaptura}"?\n\nEsta acción no se puede deshacer.`)) {
                     return;
                 }
 
@@ -1541,30 +1508,20 @@ Esta acción no se puede deshacer.`)) {
                 btn.textContent = 'Eliminando...';
 
                 try {
-                    const respuesta = await fetch('php/eliminar_captura.php', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ id: parseInt(id) })
+                    const respuesta = await fetch(`api/capturas/${id}`, {
+                        method: 'DELETE'
                     });
 
-                    if (!respuesta.ok) {
-                        const textoError = await respuesta.text();
-                        alert(`Error del servidor (${respuesta.status}): ${textoError}`);
-                        btn.disabled = false;
-                        btn.textContent = 'Eliminar';
+                    if (respuesta.status === 204) {
+                        alert('Captura eliminada correctamente.');
+                        cargarCapturas();
                         return;
                     }
 
                     const datos = await respuesta.json();
-
-                    if (datos.exito) {
-                        alert('Captura eliminada correctamente.');
-                        cargarCapturas();
-                    } else {
-                        alert(datos.mensaje || 'Error al eliminar la captura.');
-                        btn.disabled = false;
-                        btn.textContent = 'Eliminar';
-                    }
+                    alert(datos.mensaje || 'Error al eliminar la captura.');
+                    btn.disabled = false;
+                    btn.textContent = 'Eliminar';
                 } catch (error) {
                     alert('Error de conexión con el servidor.');
                     console.error(error);
@@ -1694,13 +1651,13 @@ Esta acción no se puede deshacer.`)) {
         inputFecha.value = hoy;
 
         try {
-            const respClientes = await fetch('php/capturas_clientes.php', {
+            const respClientes = await fetch('api/clientes?estado=1', {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' }
             });
             const datosClientes = await respClientes.json();
 
-            if (datosClientes.exito) {
+            if (respClientes.ok && datosClientes.exito) {
                 clientesData = datosClientes.clientes;
                 selectCliente.innerHTML = '<option value="">-- Elija un cliente --</option>';
                 clientesData.forEach(c => {
@@ -1716,13 +1673,13 @@ Esta acción no se puede deshacer.`)) {
         }
 
         try {
-            const respEspecies = await fetch('php/especies.php', {
+            const respEspecies = await fetch('api/especies', {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' }
             });
             const datosEspecies = await respEspecies.json();
 
-            if (datosEspecies.exito) {
+            if (respEspecies.ok && datosEspecies.exito) {
                 especiesData = datosEspecies.especies;
                 selectEspecie.innerHTML = '<option value="">-- Elija una especie --</option>';
                 especiesData.forEach(e => {
@@ -1798,40 +1755,24 @@ Esta acción no se puede deshacer.`)) {
 
             try {
                 const esEditar = modoEditarCaptura && idCapturaEditar;
-                const url = esEditar ? 'php/editar_captura.php' : 'php/registrar_captura.php';
-
-                const body = esEditar
-                    ? {
-                        id: idCapturaEditar,
-                        id_pasajero: clienteSeleccionado.id,
-                        id_especie: parseInt(idEspecie),
-                        peso_kg: peso,
-                        cantidad: cantidad,
-                        fecha: fecha
-                    }
-                    : {
-                        id_pasajero: clienteSeleccionado.id,
-                        id_especie: parseInt(idEspecie),
-                        peso_kg: peso,
-                        cantidad: cantidad,
-                        fecha: fecha
-                    };
+                const url = esEditar ? `api/capturas/${idCapturaEditar}` : 'api/capturas';
+                const metodo = esEditar ? 'PUT' : 'POST';
 
                 const resp = await fetch(url, {
-                    method: 'POST',
+                    method: metodo,
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(body)
+                    body: JSON.stringify({
+                        id_pasajero: clienteSeleccionado.id,
+                        id_especie: parseInt(idEspecie),
+                        peso_kg: peso,
+                        cantidad: cantidad,
+                        fecha: fecha
+                    })
                 });
-
-                if (!resp.ok) {
-                    const textoError = await resp.text();
-                    mostrarMensajeRegistro(`Error del servidor (${resp.status}): ${textoError}`, 'error');
-                    return;
-                }
 
                 const datos = await resp.json();
 
-                if (datos.exito) {
+                if (resp.ok && datos.exito) {
                     const msgExito = esEditar ? '¡Captura actualizada correctamente!' : '¡Captura registrada correctamente!';
                     mostrarMensajeRegistro(msgExito, 'exito');
                     modoCrearCapturaActivar();
@@ -1911,13 +1852,13 @@ Esta acción no se puede deshacer.`)) {
         let enviando = false;
 
         try {
-            const respEspecies = await fetch('php/especies.php', {
+            const respEspecies = await fetch('api/especies', {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' }
             });
             const datosEspecies = await respEspecies.json();
 
-            if (datosEspecies.exito && selectEspecieFav) {
+            if (respEspecies.ok && datosEspecies.exito && selectEspecieFav) {
                 especiesData = datosEspecies.especies;
                 selectEspecieFav.innerHTML = '<option value="">-- Ninguna --</option>';
                 especiesData.forEach(e => {
@@ -1971,81 +1912,43 @@ Esta acción no se puede deshacer.`)) {
             btnRegistrarNuevo.disabled = true;
 
             try {
-                if (modoEditar && idClienteEditar) {
-                    btnRegistrarNuevo.textContent = 'Actualizando...';
+                const esEditar = modoEditar && idClienteEditar;
+                const url = esEditar ? `api/clientes/${idClienteEditar}` : 'api/clientes';
+                const metodo = esEditar ? 'PUT' : 'POST';
 
-                    const respuesta = await fetch('php/editar_cliente.php', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            id: idClienteEditar,
-                            nombres: nombres,
-                            apellido_p: apellidoP,
-                            apellido_m: apellidoM,
-                            telefono: telefono,
-                            id_grupo: parseInt(idGrupo),
-                            estado: parseInt(estado),
-                            id_especie_favorita: idEspecieFavorita ? parseInt(idEspecieFavorita) : null
-                        })
-                    });
+                btnRegistrarNuevo.textContent = esEditar ? 'Actualizando...' : 'Registrando...';
 
-                    if (!respuesta.ok) {
-                        const textoError = await respuesta.text();
-                        mostrarMensajeRegistroCliente(`Error del servidor (${respuesta.status}): ${textoError}`, 'error');
-                        return;
-                    }
+                const respuesta = await fetch(url, {
+                    method: metodo,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nombres: nombres,
+                        apellido_p: apellidoP,
+                        apellido_m: apellidoM,
+                        telefono: telefono,
+                        id_grupo: parseInt(idGrupo),
+                        estado: parseInt(estado),
+                        id_especie_favorita: idEspecieFavorita ? parseInt(idEspecieFavorita) : null
+                    })
+                });
 
-                    const datos = await respuesta.json();
+                const datos = await respuesta.json();
 
-                    if (datos.exito) {
-                        mostrarMensajeRegistroCliente('¡Cliente actualizado correctamente!', 'exito');
-                        modoCrearActivar();
-                        document.getElementById('reg-nombres').value = '';
-                        document.getElementById('reg-apellido-p').value = '';
-                        document.getElementById('reg-apellido-m').value = '';
-                        document.getElementById('reg-telefono').value = '';
-                        document.getElementById('reg-id-grupo').value = '';
-                        document.getElementById('reg-estado').value = '1';
-                        await cargarClientes();
-                    } else {
-                        mostrarMensajeRegistroCliente(datos.mensaje || 'Error al actualizar.', 'error');
-                    }
+                if (respuesta.ok && datos.exito) {
+                    mostrarMensajeRegistroCliente(
+                        esEditar ? '¡Cliente actualizado correctamente!' : '¡Cliente registrado correctamente!',
+                        'exito'
+                    );
+                    if (esEditar) modoCrearActivar();
+                    document.getElementById('reg-nombres').value = '';
+                    document.getElementById('reg-apellido-p').value = '';
+                    document.getElementById('reg-apellido-m').value = '';
+                    document.getElementById('reg-telefono').value = '';
+                    document.getElementById('reg-id-grupo').value = '';
+                    document.getElementById('reg-estado').value = '1';
+                    await cargarClientes();
                 } else {
-                    btnRegistrarNuevo.textContent = 'Registrando...';
-
-                    const respuesta = await fetch('php/crear_cliente.php', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            nombres: nombres,
-                            apellido_p: apellidoP,
-                            apellido_m: apellidoM,
-                            telefono: telefono,
-                            id_grupo: parseInt(idGrupo),
-                            estado: parseInt(estado),
-                            id_especie_favorita: idEspecieFavorita ? parseInt(idEspecieFavorita) : null
-                        })
-                    });
-
-                    if (!respuesta.ok) {
-                        const textoError = await respuesta.text();
-                        mostrarMensajeRegistroCliente(`Error del servidor (${respuesta.status}): ${textoError}`, 'error');
-                        return;
-                    }
-
-                    const datos = await respuesta.json();
-
-                    if (datos.exito) {
-                        mostrarMensajeRegistroCliente('¡Cliente registrado correctamente!', 'exito');
-                        document.getElementById('reg-nombres').value = '';
-                        document.getElementById('reg-apellido-p').value = '';
-                        document.getElementById('reg-apellido-m').value = '';
-                        document.getElementById('reg-telefono').value = '';
-                        document.getElementById('reg-id-grupo').value = '';
-                        await cargarClientes();
-                    } else {
-                        mostrarMensajeRegistroCliente(datos.mensaje || 'Error al registrar.', 'error');
-                    }
+                    mostrarMensajeRegistroCliente(datos.mensaje || 'Error al guardar el cliente.', 'error');
                 }
             } catch (error) {
                 mostrarMensajeRegistroCliente('Error de conexión con el servidor.', 'error');
@@ -2079,14 +1982,14 @@ Esta acción no se puede deshacer.`)) {
         contenedor.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:#64748b; padding:40px;">Cargando estadísticas...</div>';
 
         try {
-            const respuesta = await fetch('php/dashboard_stats.php', {
+            const respuesta = await fetch('api/dashboard/stats', {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' }
             });
 
             const datos = await respuesta.json();
 
-            if (datos.exito) {
+            if (respuesta.ok && datos.exito) {
                 renderizarStats(datos.stats);
             } else {
                 contenedor.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:#991b1b; padding:40px;">Error: ' + escapeHtml(datos.mensaje || 'No se pudieron cargar las estadísticas') + '</div>';
@@ -2194,7 +2097,7 @@ Esta acción no se puede deshacer.`)) {
             const lat = 31.8500;
             const lon = -116.6500;
 
-            const respuesta = await fetch(`php/clima_openmeteo.php?lat=${lat}&lon=${lon}`, {
+            const respuesta = await fetch(`api/dashboard/clima?lat=${lat}&lon=${lon}`, {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' }
             });
@@ -2296,7 +2199,7 @@ Esta acción no se puede deshacer.`)) {
         btnCerrarSesion.addEventListener('click', async function(e) {
             e.preventDefault();
             if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
-                await fetch('php/logout.php');
+                await fetch('api/auth/logout', { method: 'POST' });
                 sessionStorage.clear();
                 localStorage.clear();
                 window.location.replace('index.html');
