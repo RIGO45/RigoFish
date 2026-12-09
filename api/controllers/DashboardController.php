@@ -16,6 +16,11 @@ class DashboardController {
     }
 
     public function stats(): void {
+        $usuarioActual = obtenerUsuarioActual();
+        if ($usuarioActual['rol'] === 'capitan') {
+             responderError('Acceso denegado a métricas globales.', 403);
+        }
+
         $stats = [];
 
         $f1 = $this->db->query("SELECT COALESCE(SUM(peso_kg), 0) AS total_kg, COUNT(*) AS total_capturas FROM resultado_pesca WHERE DATE(fecha) = CURDATE()")->fetch_assoc();

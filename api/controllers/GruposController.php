@@ -7,7 +7,11 @@ class GruposController {
     }
 
     public function listar(): void {
-        obtenerUsuarioActual(); // 401 si no hay sesión
+        $usuarioActual = obtenerUsuarioActual();
+        if ($usuarioActual['rol'] === 'capitan') {
+
+            responderError('Acceso denegado a grupos.', 403);
+        }
         $sql = "
             SELECT g.id, g.cantidad, g.fecha_llegada, g.fecha_ida, COUNT(p.id) AS pasajeros_asignados
             FROM grupo g

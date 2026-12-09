@@ -6,8 +6,21 @@ class AuthController {
         $this->db = $conexion;
     }
 
+    public function sesion(): void {
+        $user = obtenerUsuarioActual(); // Devuelve 401 si no hay sesión
+        responderJson([
+            'exito' => true,
+            'autenticado' => true,
+            'usuario' => $user['usuario'],
+            'id' => $user['id'],
+            'rol' => $user['rol'],
+            'id_capitan' => $user['id_capitan'],
+            'csrf_token' => $user['csrf_token']
+        ], 200);
+    }
+
     public function login(): void {
-        session_start();
+        iniciarSesionSegura();
         $d = leerJsonBody();
         $usuario = trim($d['usuario'] ?? '');
         $password = trim($d['password'] ?? '');
@@ -23,20 +36,22 @@ class AuthController {
 
         if ($res->num_rows !== 1) {
             $stmt->close();
-            responderError('Usuario no encontrado.', 401);
+            responderError('Credenciales inválidas.', 401);
         }
 
         $fila = $res->fetch_assoc();
         $stmt->close();
 
-        if ($password !== $fila['password']) {
-            responderError('Contraseña incorrecta.', 401);
+        if (!password_verify($password, $fila['password'])) {
+            responderError('Credenciales inválidas.', 401);
         }
 
-        $_SESSION['usuario_id'] = $fila['id'];
+        session_regenerate_id(true);
+        $_SESSION['usuario_id'] = (int)$fila['id'];
         $_SESSION['usuario'] = $fila['usuario'];
         $_SESSION['rol'] = $fila['rol'];
-        $_SESSION['id_capitan'] = $fila['id_capitan'];
+        $_SESSION['id_capitan'] = $fila['id_capitan'] !== null ? (int)$fila['id_capitan'] : null;
+        $csrfToken = obtenerTokenCsrf();
 
         responderJson([
             'exito' => true,
@@ -44,12 +59,13 @@ class AuthController {
             'usuario' => $fila['usuario'],
             'id' => (int)$fila['id'],
             'rol' => $fila['rol'],
-            'id_capitan' => $fila['id_capitan']
+            'id_capitan' => $_SESSION['id_capitan'],
+            'csrf_token' => $csrfToken
         ], 200);
     }
 
     public function registro(): void {
-        session_start();
+        iniciarSesionSegura();
         $d = leerJsonBody();
         $usuario = trim($d['usuario'] ?? '');
         $password = trim($d['password'] ?? '');
@@ -67,8 +83,9 @@ class AuthController {
             $rol = 'consultor';
         }
 
-        if ($rol === 'admin' && (!isset($_SESSION['rol']) || $_SESSION['rol'] !== 'admin')) {
-            responderError('Solo un administrador activo puede registrar cuentas con rol de Administrador.', 403);
+        // Si se solicita rol admin o capitan sin ser admin activo, bloquear
+        if (in_array($rol, ['admin', 'capitan'], true) && (!isset($_SESSION['rol']) || $_SESSION['rol'] !== 'admin')) {
+            responderError('Solo un administrador activo puede registrar cuentas de Administrador o Capitán.', 403);
         }
 
         if ($rol === 'capitan') {
@@ -94,8 +111,10 @@ class AuthController {
         }
         $stmtCheck->close();
 
+        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
         $stmt = $this->db->prepare("INSERT INTO usuarios (usuario, password, rol, id_capitan) VALUES (?, ?, ?, ?)");
-        $stmt->bind_param("sssi", $usuario, $password, $rol, $idCapitan);
+        $stmt->bind_param("sssi", $usuario, $passwordHash, $rol, $idCapitan);
         $stmt->execute();
         $stmt->close();
 
@@ -108,9 +127,7 @@ class AuthController {
     }
 
     public function logout(): void {
-        session_start();
-        session_unset();
-        session_destroy();
+        destruirSesionCompleta();
         responderJson(['exito' => true, 'mensaje' => 'Sesión cerrada correctamente.'], 200);
     }
 }

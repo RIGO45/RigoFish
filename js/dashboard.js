@@ -1,13 +1,49 @@
 // Lógica del Dashboard Operativo
 // Maneja la navegación entre vistas y la carga de datos desde la API REST
 
-document.addEventListener('DOMContentLoaded', function() {
-    // Verificar sesión y rol
-    const rolUsuario = sessionStorage.getItem('usuarioRol');
-    if (!rolUsuario) {
+document.addEventListener('DOMContentLoaded', async function () {
+    let sesion;
+    try {
+        const respSesion = await fetch('api/auth/sesion', {
+            method: 'GET',
+            headers: { 'Content-Type': 'application/json' }
+        });
+        if (!respSesion.ok) {
+            sessionStorage.clear();
+            window.location.replace('index.html');
+            return;
+        }
+        sesion = await respSesion.json();
+        if (!sesion.exito) {
+            sessionStorage.clear();
+            window.location.replace('index.html');
+            return;
+        }
+    } catch (e) {
         window.location.replace('index.html');
         return;
     }
+
+    const rolUsuario = sesion.rol;
+    let csrfToken = sesion.csrf_token || sessionStorage.getItem('csrfToken') || '';
+    sessionStorage.setItem('usuarioRol', rolUsuario);
+    sessionStorage.setItem('csrfToken', csrfToken);
+
+    // Wrapper automático para enviar X-CSRF-Token y manejar 401/403
+    const fetchOriginal = window.fetch.bind(window);
+    window.fetch = async function (url, options = {}) {
+        const metodo = (options.method || 'GET').toUpperCase();
+        const headers = new Headers(options.headers || {});
+        if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(metodo) && csrfToken) {
+            headers.set('X-CSRF-Token', csrfToken);
+        }
+        const respuesta = await fetchOriginal(url, { ...options, headers });
+        if (respuesta.status === 401) {
+            sessionStorage.clear();
+            window.location.replace('index.html');
+        }
+        return respuesta;
+    };
 
     const navItems = document.querySelectorAll('.nav-item');
     const views = document.querySelectorAll('.view');
@@ -57,7 +93,7 @@ document.addEventListener('DOMContentLoaded', function() {
     ['reg-telefono', 'modal-capitan-telefono'].forEach(idCampo => {
         const inputTel = document.getElementById(idCampo);
         if (inputTel) {
-            inputTel.addEventListener('input', function() {
+            inputTel.addEventListener('input', function () {
                 this.value = this.value.replace(/\D/g, '').slice(0, 10);
             });
         }
@@ -84,7 +120,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Event listeners para los enlaces del sidebar
     navItems.forEach(item => {
-        item.addEventListener('click', async function(e) {
+        item.addEventListener('click', async function (e) {
             e.preventDefault();
 
             const viewName = this.getAttribute('data-view');
@@ -248,7 +284,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const inputBuscar = document.getElementById('buscar-clientes');
     let timerBusquedaClientes = null;
     if (inputBuscar) {
-        inputBuscar.addEventListener('input', function() {
+        inputBuscar.addEventListener('input', function () {
             clearTimeout(timerBusquedaClientes);
             const termino = this.value.trim();
             timerBusquedaClientes = setTimeout(() => {
@@ -322,7 +358,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function agregarListenersEditar() {
         const btnsEditar = document.querySelectorAll('.btn-editar');
         btnsEditar.forEach(btn => {
-            btn.addEventListener('click', function(e) {
+            btn.addEventListener('click', function (e) {
                 e.stopPropagation();
                 const clienteId = this.getAttribute('data-id');
 
@@ -339,7 +375,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function agregarListenersEliminar() {
         const btnsEliminar = document.querySelectorAll('.btn-eliminar');
         btnsEliminar.forEach(btn => {
-            btn.addEventListener('click', async function(e) {
+            btn.addEventListener('click', async function (e) {
                 e.stopPropagation();
                 const clienteId = this.getAttribute('data-id');
 
@@ -419,7 +455,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function agregarListenersEditarCapitan() {
         const btns = document.querySelectorAll('.btn-editar-capitan');
         btns.forEach(btn => {
-            btn.addEventListener('click', function(e) {
+            btn.addEventListener('click', function (e) {
                 e.stopPropagation();
                 const id = this.getAttribute('data-id');
 
@@ -436,7 +472,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function agregarListenersRegistrarCaptura() {
         const btnsCaptura = document.querySelectorAll('.btn-registrar-captura');
         btnsCaptura.forEach(btn => {
-            btn.addEventListener('click', async function(e) {
+            btn.addEventListener('click', async function (e) {
                 e.stopPropagation();
                 const clienteId = this.getAttribute('data-id');
 
@@ -537,7 +573,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function agregarListenersEditarPasajeros() {
         const btns = document.querySelectorAll('.btn-editar-pasajeros');
         btns.forEach(btn => {
-            btn.addEventListener('click', async function(e) {
+            btn.addEventListener('click', async function (e) {
                 e.stopPropagation();
                 const id = this.getAttribute('data-id');
                 const p1 = this.getAttribute('data-p1') || null;
@@ -564,13 +600,13 @@ document.addEventListener('DOMContentLoaded', function() {
     if (btnCerrarModal) btnCerrarModal.addEventListener('click', cerrarModalPasajeros);
     if (btnCancelarModal) btnCancelarModal.addEventListener('click', cerrarModalPasajeros);
     if (modalOverlay) {
-        modalOverlay.addEventListener('click', function(e) {
+        modalOverlay.addEventListener('click', function (e) {
             if (e.target === modalOverlay) cerrarModalPasajeros();
         });
     }
 
     if (btnGuardarModal) {
-        btnGuardarModal.addEventListener('click', async function(e) {
+        btnGuardarModal.addEventListener('click', async function (e) {
             e.preventDefault();
             if (!embarcacionEdicion) return;
 
@@ -637,13 +673,13 @@ document.addEventListener('DOMContentLoaded', function() {
     if (btnCerrarModalCapitan) btnCerrarModalCapitan.addEventListener('click', cerrarModalCapitan);
     if (btnCancelarModalCapitan) btnCancelarModalCapitan.addEventListener('click', cerrarModalCapitan);
     if (modalOverlayCapitan) {
-        modalOverlayCapitan.addEventListener('click', function(e) {
+        modalOverlayCapitan.addEventListener('click', function (e) {
             if (e.target === modalOverlayCapitan) cerrarModalCapitan();
         });
     }
 
     if (btnGuardarModalCapitan) {
-        btnGuardarModalCapitan.addEventListener('click', async function(e) {
+        btnGuardarModalCapitan.addEventListener('click', async function (e) {
             e.preventDefault();
             if (!capitanEdicion) return;
 
@@ -932,7 +968,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         document.querySelectorAll('.select-estado').forEach(select => {
-            select.addEventListener('change', async function() {
+            select.addEventListener('change', async function () {
                 const id = this.getAttribute('data-id');
                 const nuevoEstado = this.value;
 
@@ -962,7 +998,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         document.querySelectorAll('.select-capitan').forEach(select => {
-            select.addEventListener('change', async function() {
+            select.addEventListener('change', async function () {
                 const id = this.getAttribute('data-id');
                 const idCapitan = this.value === '' ? null : parseInt(this.value);
 
@@ -1166,7 +1202,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function agregarListenersEditarGrupo() {
         document.querySelectorAll('.btn-editar-grupo').forEach(btn => {
-            btn.addEventListener('click', function(e) {
+            btn.addEventListener('click', function (e) {
                 e.stopPropagation();
                 const id = this.getAttribute('data-id');
 
@@ -1182,7 +1218,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function agregarListenersEliminarGrupo() {
         document.querySelectorAll('.btn-eliminar-grupo').forEach(btn => {
-            btn.addEventListener('click', async function(e) {
+            btn.addEventListener('click', async function (e) {
                 e.stopPropagation();
                 const idNum = parseInt(this.getAttribute('data-id'));
 
@@ -1291,7 +1327,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (inputFechaLlegada && !inputFechaLlegada.value) inputFechaLlegada.value = hoy;
         if (inputFechaIda && !inputFechaIda.value) inputFechaIda.value = manana;
 
-        btnRegistrarNuevo.addEventListener('click', async function(e) {
+        btnRegistrarNuevo.addEventListener('click', async function (e) {
             e.preventDefault();
             if (enviando) return;
 
@@ -1362,7 +1398,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
 
-        btnLimpiarNuevo.addEventListener('click', function(e) {
+        btnLimpiarNuevo.addEventListener('click', function (e) {
             e.preventDefault();
             modoCrearGrupoActivar();
         });
@@ -1472,7 +1508,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function agregarListenersEditarCaptura() {
         document.querySelectorAll('.btn-editar-captura').forEach(btn => {
-            btn.addEventListener('click', function(e) {
+            btn.addEventListener('click', function (e) {
                 e.stopPropagation();
                 const id = this.getAttribute('data-id');
 
@@ -1488,7 +1524,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function agregarListenersEliminarCaptura() {
         document.querySelectorAll('.btn-eliminar-captura').forEach(btn => {
-            btn.addEventListener('click', async function(e) {
+            btn.addEventListener('click', async function (e) {
                 e.stopPropagation();
                 const id = this.getAttribute('data-id');
 
@@ -1693,7 +1729,7 @@ document.addEventListener('DOMContentLoaded', function() {
             console.error('Error cargando especies:', error);
         }
 
-        selectCliente.addEventListener('change', function() {
+        selectCliente.addEventListener('change', function () {
             const id = this.value;
             clienteSeleccionado = clientesData.find(c => c.id == id) || null;
 
@@ -1716,7 +1752,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         inputPeso.addEventListener('input', actualizarCalculo);
 
-        btnRegistrarNuevo.addEventListener('click', async function(e) {
+        btnRegistrarNuevo.addEventListener('click', async function (e) {
             e.preventDefault();
             if (enviando) return;
 
@@ -1790,7 +1826,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
 
-        btnLimpiarNuevo.addEventListener('click', function(e) {
+        btnLimpiarNuevo.addEventListener('click', function (e) {
             e.preventDefault();
             modoCrearCapturaActivar();
         });
@@ -1872,7 +1908,7 @@ document.addEventListener('DOMContentLoaded', function() {
             console.error('Error cargando especies para cliente:', error);
         }
 
-        btnRegistrarNuevo.addEventListener('click', async function(e) {
+        btnRegistrarNuevo.addEventListener('click', async function (e) {
             e.preventDefault();
             if (enviando) return;
 
@@ -1960,7 +1996,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
 
-        btnLimpiarNuevo.addEventListener('click', function(e) {
+        btnLimpiarNuevo.addEventListener('click', function (e) {
             e.preventDefault();
             document.getElementById('reg-nombres').value = '';
             document.getElementById('reg-apellido-p').value = '';
@@ -2175,9 +2211,6 @@ document.addEventListener('DOMContentLoaded', function() {
     function aplicarPermisosPorRol(rol) {
         if (rol !== 'admin') {
             document.body.classList.add('solo-lectura');
-        } else {
-            cargarStats();
-            cargarClimaMarino();
         }
 
         if (rol === 'capitan') {
@@ -2190,13 +2223,17 @@ document.addEventListener('DOMContentLoaded', function() {
             cambiarVista('view-embarcaciones', 'Mi Embarcación', 'Información de tu navío y pasajeros asignados');
             cargarEmbarcaciones();
             cargarClimaMarino();
+        } else {
+            // Aplica una sola vez tanto para 'admin' como para 'consultor'
+            cargarStats();
+            cargarClimaMarino();
         }
     }
     aplicarPermisosPorRol(rolUsuario);
 
     const btnCerrarSesion = document.getElementById('btn-cerrar-sesion');
     if (btnCerrarSesion) {
-        btnCerrarSesion.addEventListener('click', async function(e) {
+        btnCerrarSesion.addEventListener('click', async function (e) {
             e.preventDefault();
             if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
                 await fetch('api/auth/logout', { method: 'POST' });

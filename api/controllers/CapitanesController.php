@@ -8,6 +8,7 @@ class CapitanesController {
 
     public function listar(): void {
         // Nota: Se deja accesible para que registro.html cargue el selector de capitanes
+        obtenerUsuarioActual(); // Exige 401 si no hay sesión
         $fechaRef = !empty($_GET['fecha_referencia']) ? new DateTime($_GET['fecha_referencia']) : new DateTime();
         $hoy = (clone $fechaRef)->setTime(0, 0, 0);
 

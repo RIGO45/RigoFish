@@ -25,10 +25,19 @@ $recurso = $segmentos[0] ?? '';
 $id = isset($segmentos[1]) && ctype_digit($segmentos[1]) ? (int)$segmentos[1] : null;
 $subrecurso = $segmentos[2] ?? ($segmentos[1] ?? null);
 
+$metodosEscritura = ['POST', 'PUT', 'PATCH', 'DELETE'];
+$esAuthPublica = ($recurso === 'auth' && in_array($subrecurso, ['login', 'registro'], true));
+
+if (in_array($metodo, $metodosEscritura, true) && !$esAuthPublica) {
+    obtenerUsuarioActual(); // Exige 401 si no hay sesión
+    validarCsrf();          // Exige 403 si el token CSRF no coincide
+}
+
 switch ($recurso) {
     // --- AUTENTICACIÓN ---
     case 'auth':
         $ctrl = new AuthController($conexion);
+        if ($metodo === 'GET' && $subrecurso === 'sesion') $ctrl->sesion();
         if ($metodo === 'POST' && $subrecurso === 'login') $ctrl->login();
         if ($metodo === 'POST' && $subrecurso === 'registro') $ctrl->registro();
         if ($metodo === 'POST' && $subrecurso === 'logout') $ctrl->logout();
