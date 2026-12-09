@@ -54,6 +54,17 @@ document.addEventListener('DOMContentLoaded', function() {
     let embarcacionEdicion = null;
     const LIMITE_HOTEL = 120; // kg
 
+    ['reg-telefono', 'modal-capitan-telefono'].forEach(idCampo => {
+        const inputTel = document.getElementById(idCampo);
+        if (inputTel) {
+            inputTel.addEventListener('input', function() {
+                // \D busca cualquier carácter que NO sea número (0-9) y lo borra
+                // .slice(0, 10) corta el texto si intentan pegar más de 10 números
+                this.value = this.value.replace(/\D/g, '').slice(0, 10);
+            });
+        }
+    });
+
     // Función para cambiar de vista
     function cambiarVista(viewId, titulo, subtitulo) {
         views.forEach(view => view.classList.remove('active'));
@@ -671,8 +682,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            if (!telefono) {
-                mostrarMensajeModalCapitan('El teléfono es requerido.', 'error');
+            if (!/^\d{10}$/.test(telefono)) {
+                mostrarMensajeModalCapitan('El teléfono debe tener exactamente 10 dígitos.', 'error');
                 btn.disabled = false;
                 btn.textContent = 'Guardar Cambios';
                 return;
@@ -1941,8 +1952,8 @@ Esta acción no se puede deshacer.`)) {
                 return;
             }
 
-            if (!telefono) {
-                mostrarMensajeRegistroCliente('El teléfono es requerido.', 'error');
+            if (!/^\d{10}$/.test(telefono)) {
+                mostrarMensajeRegistroCliente('El teléfono debe tener exactamente 10 dígitos.', 'error');
                 return;
             }
 

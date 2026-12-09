@@ -226,8 +226,7 @@
                 <!-- ==================== VISTA 1: DASHBOARD ==================== -->
                 <section id="view-dashboard" class="view active tab-fade space-y-6">
                     <!-- Banner de bienvenida y contexto del hotel -->
-                    <div
-                        class="hero-section bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                    <div class="hero-section bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
                         <div>
                             <div
                                 class="active-profile inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-brand-accent-soft text-brand-accent-text text-xs font-semibold mb-2">
@@ -296,7 +295,8 @@
                                         <span class="text-rose-600">*</span></label>
                                     <input type="text"
                                         class="form-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus-brand"
-                                        id="reg-telefono" placeholder="Teléfono">
+                                        id="reg-telefono" placeholder="Teléfono (10 dígitos)" inputmode="numeric"
+                                        maxlength="10" pattern="[0-9]{10}" required>
                                 </div>
 
                                 <div class="form-group">
@@ -347,8 +347,7 @@
                     </div>
 
                     <!-- Barra de búsqueda -->
-                    <div
-                        class="search-actions bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs">
+                    <div class="search-actions bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs">
                         <div class="search-box relative max-w-md">
                             <i data-lucide="search"
                                 class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -783,36 +782,37 @@
                                 class="text-rose-600">*</span></label>
                         <input type="text"
                             class="form-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus-brand"
-                            id="modal-capitan-telefono" placeholder="Teléfono" required>
+                            id="modal-capitan-telefono" placeholder="Teléfono (10 dígitos)" inputmode="numeric"
+                            maxlength="10" pattern="[0-9]{10}" required>
+                        <div class="form-group sm:col-span-2">
+                            <label class="form-label block text-xs font-semibold text-slate-700 mb-1.5">Vencimiento
+                                Libreta
+                                de Mar</label>
+                            <input type="date"
+                                class="form-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus-brand"
+                                id="modal-capitan-vencimiento-cartilla">
+                        </div>
                     </div>
-                    <div class="form-group sm:col-span-2">
-                        <label class="form-label block text-xs font-semibold text-slate-700 mb-1.5">Vencimiento Libreta
-                            de Mar</label>
-                        <input type="date"
-                            class="form-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus-brand"
-                            id="modal-capitan-vencimiento-cartilla">
-                    </div>
+                    <div id="mensaje-modal-capitan" class="mensaje-registro"></div>
                 </div>
-                <div id="mensaje-modal-capitan" class="mensaje-registro"></div>
-            </div>
-            <div
-                class="modal-footer px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">
-                <button type="button"
-                    class="btn btn-outline px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200/70 cursor-pointer"
-                    id="btn-cancelar-modal-capitan">Cancelar</button>
-                <button type="button"
-                    class="btn btn-primary bg-brand-primary text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-xs cursor-pointer"
-                    id="btn-guardar-modal-capitan">Guardar Cambios</button>
+                <div
+                    class="modal-footer px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">
+                    <button type="button"
+                        class="btn btn-outline px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200/70 cursor-pointer"
+                        id="btn-cancelar-modal-capitan">Cancelar</button>
+                    <button type="button"
+                        class="btn btn-primary bg-brand-primary text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-xs cursor-pointer"
+                        id="btn-guardar-modal-capitan">Guardar Cambios</button>
+                </div>
             </div>
         </div>
-    </div>
 
-    <script src="js/dashboard.js?v=7"></script>
-    <script>
-        if (window.lucide) {
-            lucide.createIcons();
-        }
-    </script>
+        <script src="js/dashboard.js?v=7"></script>
+        <script>
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        </script>
 </body>
 
 </html>
