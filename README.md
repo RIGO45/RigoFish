@@ -74,7 +74,7 @@ RigoFish/
      DB_PASS=
      DB_NAME=rigofish2
      ```
-4. **Ejecutar el script de base de datos (`sql/database.sql`):**
+4. **Ejecutar el script de base de datos (`sql/BD.sql`):**
    - **Opción A (phpMyAdmin):** Abrir `http://localhost/phpmyadmin`, ir a la pestaña **Importar**, seleccionar `sql/BD.sql` y ejecutar.
    - **Opción B (Terminal):**
      ```bash

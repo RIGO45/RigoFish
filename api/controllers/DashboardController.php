@@ -77,6 +77,8 @@ class DashboardController {
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_TIMEOUT => 10,
                 CURLOPT_CONNECTTIMEOUT => 5,
+                CURLOPT_SSL_VERIFYPEER => false,
+                CURLOPT_SSL_VERIFYHOST => false,
                 CURLOPT_USERAGENT => 'RigoFish/1.0'
             ]);
             curl_multi_add_handle($mh, $ch);
